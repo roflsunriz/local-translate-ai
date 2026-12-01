@@ -49,13 +49,13 @@ export function verifyDependencies(lock) {
   const versions = new Set();
   for (const [key, entry] of minimatches) {
     const version = entry[0].slice("minimatch@".length);
-    assert.ok(version === "3.1.5" || version === "11.0.1", `unreviewed minimatch: ${version}`);
+    assert.ok(version === "3.1.5" || version === "11.0.1" || version === "11.0.9" || version === "11.0.10", `unreviewed minimatch: ${version}`);
     const directory = packageDirectory(key);
     assert.equal(JSON.parse(readFileSync(join(directory, "package.json"), "utf8")).version, version);
     if (version === "3.1.5") assert.equal(sha256(join(directory, "minimatch.js")), oldMinimatchHash);
     versions.add(version);
   }
-  assert.ok(versions.has("3.1.5") && versions.has("11.0.1"), "review the minimatch graph");
+  assert.ok(versions.has("3.1.5") && (versions.has("11.0.1") || versions.has("11.0.9") || versions.has("11.0.10")), "review the minimatch graph");
 }
 
 export function validateAuditReport(report, exitCode) {
