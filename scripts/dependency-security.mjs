@@ -37,7 +37,7 @@ export function verifyDependencies(lock) {
     assert.equal(sha256(path), expected, `dependency repair differs: ${path}`);
   }
   assert.equal(JSON.parse(readFileSync("node_modules/deepmerge/package.json", "utf8")).version, "4.3.1");
-  assert.equal(JSON.parse(readFileSync("node_modules/node-forge/package.json", "utf8")).version, "1.4.2");
+  assert.equal(JSON.parse(readFileSync("node_modules/node-forge/package.json", "utf8")).version, "1.4.3");
   const deepmerges = Object.entries(lock.packages).filter(([, entry]) =>
     Array.isArray(entry) && typeof entry[0] === "string" && entry[0].startsWith("deepmerge@"));
   assert.equal(deepmerges.length, 1, "review all deepmerge installations");
