@@ -1,7 +1,7 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-type ButtonSize = 'sm' | 'md' | 'lg';
+type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+type ButtonSize = "sm" | "md" | "lg";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -12,27 +12,27 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] disabled:opacity-50',
+    "bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] disabled:opacity-50",
   secondary:
-    'bg-[var(--color-bg-tertiary)] text-[var(--color-text-primary)] hover:bg-[var(--color-border)] disabled:opacity-50',
+    "bg-[var(--color-bg-tertiary)] text-[var(--color-text-primary)] hover:bg-[var(--color-border)] disabled:opacity-50",
   ghost:
-    'bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-secondary)] disabled:opacity-50',
+    "bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-secondary)] disabled:opacity-50",
   danger:
-    'bg-[var(--color-error)] text-white hover:opacity-90 disabled:opacity-50',
+    "bg-[var(--color-error)] text-white hover:opacity-90 disabled:opacity-50",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: 'px-2 py-1 text-xs',
-  md: 'px-4 py-2 text-sm',
-  lg: 'px-6 py-3 text-base',
+  sm: "px-2 py-1 text-xs",
+  md: "px-4 py-2 text-sm",
+  lg: "px-6 py-3 text-base",
 };
 
 export function Button({
-  variant = 'primary',
-  size = 'md',
+  variant = "primary",
+  size = "md",
   children,
   isLoading = false,
-  className = '',
+  className = "",
   disabled,
   ...props
 }: ButtonProps) {
@@ -44,7 +44,7 @@ export function Button({
         focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2
         ${variantStyles[variant]}
         ${sizeStyles[size]}
-        ${isLoading ? 'cursor-wait' : ''}
+        ${isLoading ? "cursor-wait" : ""}
         ${className}
       `}
       disabled={disabled ?? isLoading}
@@ -76,4 +76,3 @@ export function Button({
     </button>
   );
 }
-

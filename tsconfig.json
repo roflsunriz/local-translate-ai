@@ -39,4 +39,3 @@
   "include": ["src/**/*", "vite.config.mjs"],
   "exclude": ["node_modules", "dist"]
 }
-

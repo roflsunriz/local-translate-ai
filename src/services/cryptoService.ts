@@ -3,7 +3,7 @@
  * Uses Web Crypto API for secure storage of API keys
  */
 
-const ALGORITHM = 'AES-GCM';
+const ALGORITHM = "AES-GCM";
 const KEY_LENGTH = 256;
 const IV_LENGTH = 12;
 const SALT_LENGTH = 16;
@@ -12,24 +12,24 @@ const ITERATIONS = 100000;
 // Derive key from extension ID (consistent across sessions)
 async function deriveKey(salt: ArrayBuffer): Promise<CryptoKey> {
   // Use extension ID as password base
-  const extensionId = browser.runtime.id || 'local-translate-ai-default';
+  const extensionId = browser.runtime.id || "local-translate-ai-default";
   const encoder = new TextEncoder();
   const passwordBuffer = encoder.encode(extensionId);
 
   const keyMaterial = await crypto.subtle.importKey(
-    'raw',
+    "raw",
     passwordBuffer,
-    'PBKDF2',
+    "PBKDF2",
     false,
-    ['deriveKey']
+    ["deriveKey"],
   );
 
   return crypto.subtle.deriveKey(
     {
-      name: 'PBKDF2',
+      name: "PBKDF2",
       salt,
       iterations: ITERATIONS,
-      hash: 'SHA-256',
+      hash: "SHA-256",
     },
     keyMaterial,
     {
@@ -37,7 +37,7 @@ async function deriveKey(salt: ArrayBuffer): Promise<CryptoKey> {
       length: KEY_LENGTH,
     },
     false,
-    ['encrypt', 'decrypt']
+    ["encrypt", "decrypt"],
   );
 }
 
@@ -62,11 +62,13 @@ export async function encrypt(plaintext: string): Promise<string> {
       iv,
     },
     key,
-    data
+    data,
   );
 
   // Combine salt + iv + ciphertext
-  const combined = new Uint8Array(SALT_LENGTH + IV_LENGTH + ciphertext.byteLength);
+  const combined = new Uint8Array(
+    SALT_LENGTH + IV_LENGTH + ciphertext.byteLength,
+  );
   combined.set(salt, 0);
   combined.set(iv, SALT_LENGTH);
   combined.set(new Uint8Array(ciphertext), SALT_LENGTH + IV_LENGTH);
@@ -82,8 +84,8 @@ export async function decrypt(encryptedData: string): Promise<string> {
   // Decode from base64
   const combined = new Uint8Array(
     atob(encryptedData)
-      .split('')
-      .map((c) => c.charCodeAt(0))
+      .split("")
+      .map((c) => c.charCodeAt(0)),
   );
 
   // Extract salt, iv, and ciphertext
@@ -92,7 +94,12 @@ export async function decrypt(encryptedData: string): Promise<string> {
   const ciphertext = combined.slice(SALT_LENGTH + IV_LENGTH);
 
   // Derive key
-  const key = await deriveKey(salt.buffer.slice(salt.byteOffset, salt.byteOffset + salt.byteLength) as ArrayBuffer);
+  const key = await deriveKey(
+    salt.buffer.slice(
+      salt.byteOffset,
+      salt.byteOffset + salt.byteLength,
+    ) as ArrayBuffer,
+  );
 
   // Decrypt
   const decrypted = await crypto.subtle.decrypt(
@@ -101,7 +108,7 @@ export async function decrypt(encryptedData: string): Promise<string> {
       iv,
     },
     key,
-    ciphertext
+    ciphertext,
   );
 
   // Decode to string
@@ -121,4 +128,3 @@ export function isEncrypted(value: string): boolean {
     return false;
   }
 }
-

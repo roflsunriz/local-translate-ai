@@ -4,8 +4,8 @@
  * Used for translation progress indication
  */
 
-const PROGRESS_BAR_ID = 'lta-progress-bar';
-const STYLES_ID = 'lta-progress-bar-styles';
+const PROGRESS_BAR_ID = "lta-progress-bar";
+const STYLES_ID = "lta-progress-bar-styles";
 
 /**
  * Inject progress bar styles into the document
@@ -16,7 +16,7 @@ export function injectProgressBarStyles(doc: Document = document): void {
     return;
   }
 
-  const style = doc.createElement('style');
+  const style = doc.createElement("style");
   style.id = STYLES_ID;
   style.textContent = `
     .lta-progress-bar {
@@ -58,24 +58,27 @@ export function injectProgressBarStyles(doc: Document = document): void {
  * @param indeterminate - If true, shows animated indeterminate progress (no known completion %)
  * @param doc - Document to inject into (defaults to current document)
  */
-export function showProgressBar(indeterminate = false, doc: Document = document): void {
+export function showProgressBar(
+  indeterminate = false,
+  doc: Document = document,
+): void {
   // Ensure styles are injected
   injectProgressBarStyles(doc);
 
   let progressBar = doc.getElementById(PROGRESS_BAR_ID);
   if (!progressBar) {
-    progressBar = doc.createElement('div');
+    progressBar = doc.createElement("div");
     progressBar.id = PROGRESS_BAR_ID;
-    progressBar.className = 'lta-progress-bar';
+    progressBar.className = "lta-progress-bar";
     doc.body.appendChild(progressBar);
   }
 
   if (indeterminate) {
-    progressBar.classList.add('lta-indeterminate');
-    progressBar.style.width = '100%';
+    progressBar.classList.add("lta-indeterminate");
+    progressBar.style.width = "100%";
   } else {
-    progressBar.classList.remove('lta-indeterminate');
-    progressBar.style.width = '0%';
+    progressBar.classList.remove("lta-indeterminate");
+    progressBar.style.width = "0%";
   }
 }
 
@@ -85,10 +88,14 @@ export function showProgressBar(indeterminate = false, doc: Document = document)
  * @param total - Total number of items
  * @param doc - Document containing the progress bar
  */
-export function updateProgressBar(completed: number, total: number, doc: Document = document): void {
+export function updateProgressBar(
+  completed: number,
+  total: number,
+  doc: Document = document,
+): void {
   const progressBar = doc.getElementById(PROGRESS_BAR_ID);
   if (progressBar) {
-    progressBar.classList.remove('lta-indeterminate');
+    progressBar.classList.remove("lta-indeterminate");
     const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
     progressBar.style.width = `${percent}%`;
   }
@@ -101,8 +108,8 @@ export function updateProgressBar(completed: number, total: number, doc: Documen
 export function removeProgressBar(doc: Document = document): void {
   const progressBar = doc.getElementById(PROGRESS_BAR_ID);
   if (progressBar) {
-    progressBar.classList.remove('lta-indeterminate');
-    progressBar.style.width = '100%';
+    progressBar.classList.remove("lta-indeterminate");
+    progressBar.style.width = "100%";
     setTimeout(() => {
       progressBar.remove();
     }, 500);
@@ -127,4 +134,3 @@ export function hideProgressBar(doc: Document = document): void {
 export function isProgressBarVisible(doc: Document = document): boolean {
   return doc.getElementById(PROGRESS_BAR_ID) !== null;
 }
-

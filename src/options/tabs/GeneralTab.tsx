@@ -1,23 +1,23 @@
-import { ToggleSwitch } from '@/components/ToggleSwitch';
-import { useTranslation } from '@/hooks/useTranslation';
-import { useSettingsStore } from '@/stores';
+import { ToggleSwitch } from "@/components/ToggleSwitch";
+import { useTranslation } from "@/hooks/useTranslation";
+import { useSettingsStore } from "@/stores";
 
-import type { UILanguage, ThemeMode } from '@/types/settings';
+import type { UILanguage, ThemeMode } from "@/types/settings";
 
 const UI_LANGUAGES: { value: UILanguage; label: string }[] = [
-  { value: 'auto', label: 'Auto' },
-  { value: 'ja', label: 'Japanese' },
-  { value: 'en', label: 'English' },
-  { value: 'zh', label: 'Chinese' },
-  { value: 'ko', label: 'Korean' },
-  { value: 'es', label: 'Spanish' },
-  { value: 'pt', label: 'Portuguese' },
-  { value: 'ru', label: 'Russian' },
-  { value: 'hi', label: 'Hindi' },
-  { value: 'ar', label: 'Arabic' },
-  { value: 'fr', label: 'French' },
-  { value: 'bn', label: 'Bengali' },
-  { value: 'id', label: 'Indonesian' },
+  { value: "auto", label: "Auto" },
+  { value: "ja", label: "Japanese" },
+  { value: "en", label: "English" },
+  { value: "zh", label: "Chinese" },
+  { value: "ko", label: "Korean" },
+  { value: "es", label: "Spanish" },
+  { value: "pt", label: "Portuguese" },
+  { value: "ru", label: "Russian" },
+  { value: "hi", label: "Hindi" },
+  { value: "ar", label: "Arabic" },
+  { value: "fr", label: "French" },
+  { value: "bn", label: "Bengali" },
+  { value: "id", label: "Indonesian" },
 ];
 
 export function GeneralTab() {
@@ -26,19 +26,21 @@ export function GeneralTab() {
 
   const handleUILanguageChange = (uiLanguage: UILanguage): void => {
     updateSettings({ uiLanguage });
-    void browser.runtime.sendMessage({
-      type: 'SAVE_SETTINGS',
-      timestamp: Date.now(),
-      payload: {
-        settings: { uiLanguage },
-      },
-    }).catch(console.error);
+    void browser.runtime
+      .sendMessage({
+        type: "SAVE_SETTINGS",
+        timestamp: Date.now(),
+        payload: {
+          settings: { uiLanguage },
+        },
+      })
+      .catch(console.error);
   };
 
   const THEME_MODES: { value: ThemeMode; label: string }[] = [
-    { value: 'auto', label: t('settings.general.themeAuto') },
-    { value: 'light', label: t('settings.general.themeLight') },
-    { value: 'dark', label: t('settings.general.themeDark') },
+    { value: "auto", label: t("settings.general.themeAuto") },
+    { value: "light", label: t("settings.general.themeLight") },
+    { value: "dark", label: t("settings.general.themeDark") },
   ];
 
   return (
@@ -46,27 +48,29 @@ export function GeneralTab() {
       <div>
         <h3
           className="mb-4 text-lg font-medium"
-          style={{ color: 'var(--color-text-primary)' }}
+          style={{ color: "var(--color-text-primary)" }}
         >
-          {t('settings.general.display')}
+          {t("settings.general.display")}
         </h3>
 
         <div className="space-y-4">
           <div>
             <label
               className="mb-1 block text-sm font-medium"
-              style={{ color: 'var(--color-text-secondary)' }}
+              style={{ color: "var(--color-text-secondary)" }}
             >
-              {t('settings.general.uiLanguage')}
+              {t("settings.general.uiLanguage")}
             </label>
             <select
               value={settings.uiLanguage}
-              onChange={(e) => { handleUILanguageChange(e.target.value as UILanguage); }}
+              onChange={(e) => {
+                handleUILanguageChange(e.target.value as UILanguage);
+              }}
               className="w-full rounded-md border px-3 py-2 text-sm"
               style={{
-                backgroundColor: 'var(--color-bg-tertiary)',
-                borderColor: 'var(--color-border)',
-                color: 'var(--color-text-primary)',
+                backgroundColor: "var(--color-bg-tertiary)",
+                borderColor: "var(--color-border)",
+                color: "var(--color-text-primary)",
               }}
             >
               {UI_LANGUAGES.map((lang) => (
@@ -80,18 +84,20 @@ export function GeneralTab() {
           <div>
             <label
               className="mb-1 block text-sm font-medium"
-              style={{ color: 'var(--color-text-secondary)' }}
+              style={{ color: "var(--color-text-secondary)" }}
             >
-              {t('settings.general.theme')}
+              {t("settings.general.theme")}
             </label>
             <select
               value={settings.themeMode}
-              onChange={(e) => { updateSettings({ themeMode: e.target.value as ThemeMode }); }}
+              onChange={(e) => {
+                updateSettings({ themeMode: e.target.value as ThemeMode });
+              }}
               className="w-full rounded-md border px-3 py-2 text-sm"
               style={{
-                backgroundColor: 'var(--color-bg-tertiary)',
-                borderColor: 'var(--color-border)',
-                color: 'var(--color-text-primary)',
+                backgroundColor: "var(--color-bg-tertiary)",
+                borderColor: "var(--color-border)",
+                color: "var(--color-text-primary)",
               }}
             >
               {THEME_MODES.map((mode) => (
@@ -107,15 +113,15 @@ export function GeneralTab() {
       <div>
         <h3
           className="mb-4 text-lg font-medium"
-          style={{ color: 'var(--color-text-primary)' }}
+          style={{ color: "var(--color-text-primary)" }}
         >
-          {t('settings.general.currency')}
+          {t("settings.general.currency")}
         </h3>
         <p
           className="mb-4 text-sm"
-          style={{ color: 'var(--color-text-muted)' }}
+          style={{ color: "var(--color-text-muted)" }}
         >
-          {t('settings.general.currencyDescription')}
+          {t("settings.general.currencyDescription")}
         </p>
 
         <div className="space-y-4">
@@ -137,9 +143,9 @@ export function GeneralTab() {
             <label
               htmlFor="currencyEnabled"
               className="text-sm"
-              style={{ color: 'var(--color-text-primary)' }}
+              style={{ color: "var(--color-text-primary)" }}
             >
-              {t('settings.general.currencyEnabled')}
+              {t("settings.general.currencyEnabled")}
             </label>
           </div>
 
@@ -147,9 +153,9 @@ export function GeneralTab() {
             <div>
               <label
                 className="mb-1 block text-sm font-medium"
-                style={{ color: 'var(--color-text-secondary)' }}
+                style={{ color: "var(--color-text-secondary)" }}
               >
-                {t('settings.general.currencyRate')}
+                {t("settings.general.currencyRate")}
               </label>
               <input
                 type="number"
@@ -164,9 +170,9 @@ export function GeneralTab() {
                 }}
                 className="w-32 rounded-md border px-3 py-2 text-sm"
                 style={{
-                  backgroundColor: 'var(--color-bg-tertiary)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text-primary)',
+                  backgroundColor: "var(--color-bg-tertiary)",
+                  borderColor: "var(--color-border)",
+                  color: "var(--color-text-primary)",
                 }}
               />
             </div>
@@ -177,15 +183,15 @@ export function GeneralTab() {
       <div>
         <h3
           className="mb-4 text-lg font-medium"
-          style={{ color: 'var(--color-text-primary)' }}
+          style={{ color: "var(--color-text-primary)" }}
         >
-          {t('settings.general.paramConversion')}
+          {t("settings.general.paramConversion")}
         </h3>
         <p
           className="mb-4 text-sm"
-          style={{ color: 'var(--color-text-muted)' }}
+          style={{ color: "var(--color-text-muted)" }}
         >
-          {t('settings.general.paramConversionDescription')}
+          {t("settings.general.paramConversionDescription")}
         </p>
 
         <div className="space-y-4">
@@ -206,9 +212,9 @@ export function GeneralTab() {
             <label
               htmlFor="paramEnabled"
               className="text-sm"
-              style={{ color: 'var(--color-text-primary)' }}
+              style={{ color: "var(--color-text-primary)" }}
             >
-              {t('settings.general.paramConversionEnabled')}
+              {t("settings.general.paramConversionEnabled")}
             </label>
           </div>
         </div>
@@ -217,15 +223,15 @@ export function GeneralTab() {
       <div>
         <h3
           className="mb-4 text-lg font-medium"
-          style={{ color: 'var(--color-text-primary)' }}
+          style={{ color: "var(--color-text-primary)" }}
         >
-          {t('settings.general.googleTranslate')}
+          {t("settings.general.googleTranslate")}
         </h3>
         <p
           className="mb-4 text-sm"
-          style={{ color: 'var(--color-text-muted)' }}
+          style={{ color: "var(--color-text-muted)" }}
         >
-          {t('settings.general.googleTranslateDescription')}
+          {t("settings.general.googleTranslateDescription")}
         </p>
 
         <ToggleSwitch
@@ -234,22 +240,22 @@ export function GeneralTab() {
           onChange={(checked) => {
             updateSettings({ useGoogleTranslate: checked });
           }}
-          label={t('settings.general.googleTranslateEnabled')}
+          label={t("settings.general.googleTranslateEnabled")}
         />
       </div>
 
       <div>
         <h3
           className="mb-4 text-lg font-medium"
-          style={{ color: 'var(--color-text-primary)' }}
+          style={{ color: "var(--color-text-primary)" }}
         >
-          {t('settings.general.popup')}
+          {t("settings.general.popup")}
         </h3>
         <p
           className="mb-4 text-sm"
-          style={{ color: 'var(--color-text-muted)' }}
+          style={{ color: "var(--color-text-muted)" }}
         >
-          {t('settings.general.popupDescription')}
+          {t("settings.general.popupDescription")}
         </p>
 
         <div className="space-y-4">
@@ -268,9 +274,9 @@ export function GeneralTab() {
             <label
               htmlFor="popupCloseOnOutsideAction"
               className="text-sm"
-              style={{ color: 'var(--color-text-primary)' }}
+              style={{ color: "var(--color-text-primary)" }}
             >
-              {t('settings.general.popupCloseOnOutsideAction')}
+              {t("settings.general.popupCloseOnOutsideAction")}
             </label>
           </div>
         </div>

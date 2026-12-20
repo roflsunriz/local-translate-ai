@@ -2,15 +2,10 @@
  * Translation-related types
  */
 
-import type { SupportedLanguage } from './settings';
+import type { SupportedLanguage } from "./settings";
 
 export type TranslationStatus =
-  | 'idle'
-  | 'translating'
-  | 'streaming'
-  | 'completed'
-  | 'error'
-  | 'cancelled';
+  "idle" | "translating" | "streaming" | "completed" | "error" | "cancelled";
 
 export interface TranslationRequest {
   id: string;
@@ -42,12 +37,12 @@ export interface TranslationError {
 }
 
 export type TranslationErrorCode =
-  | 'API_ERROR'
-  | 'NETWORK_ERROR'
-  | 'TIMEOUT'
-  | 'CANCELLED'
-  | 'INVALID_RESPONSE'
-  | 'UNKNOWN_ERROR';
+  | "API_ERROR"
+  | "NETWORK_ERROR"
+  | "TIMEOUT"
+  | "CANCELLED"
+  | "INVALID_RESPONSE"
+  | "UNKNOWN_ERROR";
 
 export interface TranslationHistoryItem {
   id: string;
@@ -77,4 +72,3 @@ export interface PageTranslationProgress {
   status: TranslationStatus;
   errors: TranslationError[];
 }
-

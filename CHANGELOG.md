@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- TypeScriptを7.1系、Bunを1.5.0へ更新し、ESLintをBunネイティブlintへ移行した。Bunネイティブformatterを追加し、Viteのdeprecated config loaderを廃止した。
+
 ## [1.10.1] - 2026-11-06
 
 ### Fixed

@@ -9,20 +9,26 @@
  */
 export function isLoopbackHostname(hostname: string): boolean {
   const normalized = hostname.toLowerCase();
-  if (normalized === 'localhost') {
+  if (normalized === "localhost") {
     return true;
   }
-  if (normalized === '::1' || normalized === '[::1]') {
+  if (normalized === "::1" || normalized === "[::1]") {
     return true;
   }
-  const ipv4Parts = normalized.split('.');
-  if (ipv4Parts.length === 4 && ipv4Parts[0] === '127') {
-    return ipv4Parts.every((part) => /^\d{1,3}$/.test(part) && Number(part) >= 0 && Number(part) <= 255);
+  const ipv4Parts = normalized.split(".");
+  if (ipv4Parts.length === 4 && ipv4Parts[0] === "127") {
+    return ipv4Parts.every(
+      (part) =>
+        /^\d{1,3}$/.test(part) && Number(part) >= 0 && Number(part) <= 255,
+    );
   }
   return false;
 }
 
-export function validateApiEndpoint(url: string): { valid: boolean; error?: string } {
+export function validateApiEndpoint(url: string): {
+  valid: boolean;
+  error?: string;
+} {
   try {
     const parsed = new URL(url);
 
@@ -32,10 +38,10 @@ export function validateApiEndpoint(url: string): { valid: boolean; error?: stri
     }
 
     // Require HTTPS for all other hosts
-    if (parsed.protocol !== 'https:') {
+    if (parsed.protocol !== "https:") {
       return {
         valid: false,
-        error: 'localhost以外のエンドポイントにはHTTPSが必須です',
+        error: "localhost以外のエンドポイントにはHTTPSが必須です",
       };
     }
 
@@ -43,7 +49,7 @@ export function validateApiEndpoint(url: string): { valid: boolean; error?: stri
   } catch {
     return {
       valid: false,
-      error: '無効なURL形式です',
+      error: "無効なURL形式です",
     };
   }
 }
@@ -53,7 +59,7 @@ export function validateApiEndpoint(url: string): { valid: boolean; error?: stri
  */
 export function matchesExclusionPattern(
   text: string,
-  patterns: Array<{ pattern: string; enabled: boolean }>
+  patterns: Array<{ pattern: string; enabled: boolean }>,
 ): boolean {
   for (const { pattern, enabled } of patterns) {
     if (!enabled) {
@@ -61,7 +67,7 @@ export function matchesExclusionPattern(
     }
 
     try {
-      const regex = new RegExp(pattern, 'g');
+      const regex = new RegExp(pattern, "g");
       if (regex.test(text)) {
         return true;
       }
@@ -78,8 +84,11 @@ export function matchesExclusionPattern(
  */
 export function removeExcludedParts(
   text: string,
-  patterns: Array<{ pattern: string; enabled: boolean }>
-): { cleanedText: string; excludedParts: Array<{ match: string; index: number }> } {
+  patterns: Array<{ pattern: string; enabled: boolean }>,
+): {
+  cleanedText: string;
+  excludedParts: Array<{ match: string; index: number }>;
+} {
   const excludedParts: Array<{ match: string; index: number }> = [];
   let cleanedText = text;
 
@@ -89,7 +98,7 @@ export function removeExcludedParts(
     }
 
     try {
-      const regex = new RegExp(pattern, 'g');
+      const regex = new RegExp(pattern, "g");
       let match;
       while ((match = regex.exec(text)) !== null) {
         excludedParts.push({
@@ -97,7 +106,7 @@ export function removeExcludedParts(
           index: match.index,
         });
       }
-      cleanedText = cleanedText.replace(regex, '{{EXCLUDED}}');
+      cleanedText = cleanedText.replace(regex, "{{EXCLUDED}}");
     } catch {
       // Invalid regex, skip
     }
@@ -105,4 +114,3 @@ export function removeExcludedParts(
 
   return { cleanedText, excludedParts };
 }
-

@@ -3,7 +3,7 @@
  */
 
 export interface ChatMessage {
-  role: 'system' | 'user' | 'assistant';
+  role: "system" | "user" | "assistant";
   content: string;
 }
 
@@ -17,19 +17,19 @@ export interface ChatCompletionRequest {
   chat_template_kwargs?: {
     target_lang: string;
     source_lang?: string;
-    form?: 'plain' | 'polite';
+    form?: "plain" | "polite";
   };
 }
 
 export interface ChatCompletionChoice {
   index: number;
   message: ChatMessage;
-  finish_reason: 'stop' | 'length' | 'content_filter' | null;
+  finish_reason: "stop" | "length" | "content_filter" | null;
 }
 
 export interface ChatCompletionResponse {
   id: string;
-  object: 'chat.completion';
+  object: "chat.completion";
   created: number;
   model: string;
   choices: ChatCompletionChoice[];
@@ -42,13 +42,13 @@ export interface ChatCompletionResponse {
 
 export interface ChatCompletionChunk {
   id: string;
-  object: 'chat.completion.chunk';
+  object: "chat.completion.chunk";
   created: number;
   model: string;
   choices: {
     index: number;
     delta: Partial<ChatMessage>;
-    finish_reason: 'stop' | 'length' | 'content_filter' | null;
+    finish_reason: "stop" | "length" | "content_filter" | null;
   }[];
 }
 
@@ -62,7 +62,7 @@ export interface ApiError {
  * Anthropic API types
  */
 export interface AnthropicMessageContentBlock {
-  type: 'text';
+  type: "text";
   text: string;
 }
 
@@ -70,7 +70,7 @@ export interface AnthropicMessageRequest {
   model: string;
   system?: string;
   messages: {
-    role: 'user' | 'assistant';
+    role: "user" | "assistant";
     content: string | AnthropicMessageContentBlock[];
   }[];
   max_tokens: number;
@@ -86,23 +86,23 @@ export interface AnthropicUsage {
 
 export interface AnthropicMessageResponse {
   id: string;
-  type: 'message';
-  role: 'assistant';
+  type: "message";
+  role: "assistant";
   model: string;
   content: AnthropicMessageContentBlock[];
-  stop_reason: 'end_turn' | 'max_tokens' | 'stop_sequence' | null;
+  stop_reason: "end_turn" | "max_tokens" | "stop_sequence" | null;
   stop_sequence?: string | null;
   usage?: AnthropicUsage;
 }
 
 export type AnthropicStreamEventType =
-  | 'message_start'
-  | 'message_delta'
-  | 'message_stop'
-  | 'content_block_start'
-  | 'content_block_delta'
-  | 'content_block_stop'
-  | 'error';
+  | "message_start"
+  | "message_delta"
+  | "message_stop"
+  | "content_block_start"
+  | "content_block_delta"
+  | "content_block_stop"
+  | "error";
 
 export interface AnthropicStreamChunk {
   type: AnthropicStreamEventType;
@@ -116,6 +116,4 @@ export interface AnthropicStreamChunk {
 }
 
 export type ApiResult<T> =
-  | { success: true; data: T }
-  | { success: false; error: ApiError };
-
+  { success: true; data: T } | { success: false; error: ApiError };

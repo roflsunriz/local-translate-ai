@@ -2,12 +2,12 @@
  * useTranslation hook for i18n support
  */
 
-import { useMemo } from 'react';
+import { useMemo } from "react";
 
-import { t, resolveLanguage } from '@/i18n';
-import { useSettingsStore } from '@/stores';
+import { t, resolveLanguage } from "@/i18n";
+import { useSettingsStore } from "@/stores";
 
-import type { TranslationKey } from '@/i18n';
+import type { TranslationKey } from "@/i18n";
 
 export function useTranslation() {
   const { settings } = useSettingsStore();
@@ -26,4 +26,3 @@ export function useTranslation() {
 }
 
 export default useTranslation;
-

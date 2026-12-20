@@ -13,15 +13,15 @@ Local Translate AIは、ページ内の各段落を独立したAPIリクエス�
 
 ## 主要プロバイダーの挙動
 
-| サーバー／API | 1インスタンス内の同時処理 | 超過時・設定上の注意 |
-|---|---|---|
-| llama.cpp | 対応。`--parallel N`でserver slot数を指定し、continuous batchingを利用できます。 | slotが埋まった後のリクエストは空きを待ちます。`-c`のコンテキストはslot間で共有されます。拡張機能の値は通常`--parallel`以下にします。 |
-| Ollama | 同一モデルの並列処理に対応。`OLLAMA_NUM_PARALLEL`の既定値は1です。 | メモリーが不足する場合は順番にキュー処理されます。並列数に応じてコンテキスト用メモリーが増え、キュー上限超過時は503になります。 |
-| LM Studio | llama.cpp engineでcontinuous batchingに対応し、Max Concurrent Predictionsで設定します。公式資料の既定値は4です。 | 並列処理を有効にしない場合はキュー処理されます。拡張機能の値をMax Concurrent Predictions以下にします。 |
-| LocalAI | llama.cppやvLLMなど対応backendで並列処理できます。 | `--parallel-requests`とbackend側のworker／parallel設定が必要です。無効時やbackend非対応時は並列になりません。 |
-| vLLM | incoming requestのcontinuous batchingに対応します。 | `max_num_seqs`などが同時処理量を制限し、キュー上限を設定した場合は超過リクエストを503で拒否します。 |
-| OpenAI API | 独立した処理は並列呼び出し可能です。 | 組織・プロジェクト・モデル単位のRPM／TPMなどに従います。429／503と`Retry-After`が返る場合は同時数を下げます。 |
-| OpenRouter | paid modelは主に接続先providerのレート制限に従います。 | free modelにはリクエスト上限があります。接続先の混雑や制限に合わせて同時数を下げます。 |
+| サーバー／API | 1インスタンス内の同時処理                                                                                        | 超過時・設定上の注意                                                                                                                 |
+| ------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| llama.cpp     | 対応。`--parallel N`でserver slot数を指定し、continuous batchingを利用できます。                                 | slotが埋まった後のリクエストは空きを待ちます。`-c`のコンテキストはslot間で共有されます。拡張機能の値は通常`--parallel`以下にします。 |
+| Ollama        | 同一モデルの並列処理に対応。`OLLAMA_NUM_PARALLEL`の既定値は1です。                                               | メモリーが不足する場合は順番にキュー処理されます。並列数に応じてコンテキスト用メモリーが増え、キュー上限超過時は503になります。      |
+| LM Studio     | llama.cpp engineでcontinuous batchingに対応し、Max Concurrent Predictionsで設定します。公式資料の既定値は4です。 | 並列処理を有効にしない場合はキュー処理されます。拡張機能の値をMax Concurrent Predictions以下にします。                               |
+| LocalAI       | llama.cppやvLLMなど対応backendで並列処理できます。                                                               | `--parallel-requests`とbackend側のworker／parallel設定が必要です。無効時やbackend非対応時は並列になりません。                        |
+| vLLM          | incoming requestのcontinuous batchingに対応します。                                                              | `max_num_seqs`などが同時処理量を制限し、キュー上限を設定した場合は超過リクエストを503で拒否します。                                  |
+| OpenAI API    | 独立した処理は並列呼び出し可能です。                                                                             | 組織・プロジェクト・モデル単位のRPM／TPMなどに従います。429／503と`Retry-After`が返る場合は同時数を下げます。                        |
+| OpenRouter    | paid modelは主に接続先providerのレート制限に従います。                                                           | free modelにはリクエスト上限があります。接続先の混雑や制限に合わせて同時数を下げます。                                               |
 
 ## 推奨設定
 

@@ -3,10 +3,10 @@
  * Provides non-React toast notifications matching the existing ToastContainer style
  */
 
-const TOAST_CONTAINER_ID = 'lta-toast-container';
-const TOAST_STYLES_ID = 'lta-toast-styles';
+const TOAST_CONTAINER_ID = "lta-toast-container";
+const TOAST_STYLES_ID = "lta-toast-styles";
 
-type ToastType = 'info' | 'success' | 'warning' | 'error';
+type ToastType = "info" | "success" | "warning" | "error";
 
 interface ToastOptions {
   /** Toast title text */
@@ -30,37 +30,43 @@ interface ToastInstance {
 const activeToasts = new Map<string, ToastInstance>();
 
 // MDI icon paths for toast icons
-const MDI_ICONS: Record<ToastType | 'close', string> = {
-  success: 'M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z',
-  error: 'M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z',
-  warning: 'M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z',
-  info: 'M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z',
-  close: 'M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z',
+const MDI_ICONS: Record<ToastType | "close", string> = {
+  success: "M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z",
+  error:
+    "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",
+  warning: "M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z",
+  info: "M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z",
+  close:
+    "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",
 };
 
 const TYPE_COLORS: Record<ToastType, string> = {
-  success: '#10b981',
-  error: '#ef4444',
-  warning: '#f59e0b',
-  info: '#3b82f6',
+  success: "#10b981",
+  error: "#ef4444",
+  warning: "#f59e0b",
+  info: "#3b82f6",
 };
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 /**
  * Create an SVG icon element
  */
-function createSvgIcon(type: ToastType | 'close', size = 14, color = 'white'): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('width', String(size));
-  svg.setAttribute('height', String(size));
-  svg.style.verticalAlign = 'middle';
-  svg.style.flexShrink = '0';
+function createSvgIcon(
+  type: ToastType | "close",
+  size = 14,
+  color = "white",
+): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
+  svg.style.verticalAlign = "middle";
+  svg.style.flexShrink = "0";
 
-  const pathEl = document.createElementNS(SVG_NS, 'path');
-  pathEl.setAttribute('fill', color);
-  pathEl.setAttribute('d', MDI_ICONS[type]);
+  const pathEl = document.createElementNS(SVG_NS, "path");
+  pathEl.setAttribute("fill", color);
+  pathEl.setAttribute("d", MDI_ICONS[type]);
 
   svg.appendChild(pathEl);
   return svg;
@@ -74,7 +80,7 @@ export function injectToastStyles(doc: Document = document): void {
     return;
   }
 
-  const style = doc.createElement('style');
+  const style = doc.createElement("style");
   style.id = TOAST_STYLES_ID;
   style.textContent = `
     .lta-toast-container {
@@ -210,11 +216,13 @@ export function injectToastStyles(doc: Document = document): void {
 function getToastContainer(doc: Document = document): HTMLDivElement {
   injectToastStyles(doc);
 
-  let container = doc.getElementById(TOAST_CONTAINER_ID) as HTMLDivElement | null;
+  let container = doc.getElementById(
+    TOAST_CONTAINER_ID,
+  ) as HTMLDivElement | null;
   if (!container) {
-    container = doc.createElement('div');
+    container = doc.createElement("div");
     container.id = TOAST_CONTAINER_ID;
-    container.className = 'lta-toast-container';
+    container.className = "lta-toast-container";
     doc.body.appendChild(container);
   }
   return container;
@@ -224,7 +232,10 @@ function getToastContainer(doc: Document = document): HTMLDivElement {
  * Show a toast notification
  * @returns The toast ID for later dismissal
  */
-export function showToast(options: ToastOptions, doc: Document = document): string {
+export function showToast(
+  options: ToastOptions,
+  doc: Document = document,
+): string {
   const id = options.id ?? crypto.randomUUID();
   const duration = options.duration ?? 4000;
   const color = TYPE_COLORS[options.type];
@@ -239,41 +250,41 @@ export function showToast(options: ToastOptions, doc: Document = document): stri
   const container = getToastContainer(doc);
 
   // Create toast element
-  const toast = doc.createElement('div');
-  toast.className = 'lta-toast';
-  toast.setAttribute('role', 'alert');
+  const toast = doc.createElement("div");
+  toast.className = "lta-toast";
+  toast.setAttribute("role", "alert");
   toast.style.borderColor = color;
 
   // Icon container
-  const iconContainer = doc.createElement('span');
-  iconContainer.className = 'lta-toast-icon';
+  const iconContainer = doc.createElement("span");
+  iconContainer.className = "lta-toast-icon";
   iconContainer.style.backgroundColor = color;
-  iconContainer.appendChild(createSvgIcon(options.type, 14, 'white'));
+  iconContainer.appendChild(createSvgIcon(options.type, 14, "white"));
   toast.appendChild(iconContainer);
 
   // Content container
-  const content = doc.createElement('div');
-  content.className = 'lta-toast-content';
+  const content = doc.createElement("div");
+  content.className = "lta-toast-content";
 
-  const title = doc.createElement('p');
-  title.className = 'lta-toast-title';
+  const title = doc.createElement("p");
+  title.className = "lta-toast-title";
   title.textContent = options.title;
   content.appendChild(title);
 
   if (options.message) {
-    const message = doc.createElement('p');
-    message.className = 'lta-toast-message';
+    const message = doc.createElement("p");
+    message.className = "lta-toast-message";
     message.textContent = options.message;
     content.appendChild(message);
   }
   toast.appendChild(content);
 
   // Close button
-  const closeBtn = doc.createElement('button');
-  closeBtn.className = 'lta-toast-close';
-  closeBtn.setAttribute('aria-label', '閉じる');
-  closeBtn.appendChild(createSvgIcon('close', 16, 'currentColor'));
-  closeBtn.addEventListener('click', () => {
+  const closeBtn = doc.createElement("button");
+  closeBtn.className = "lta-toast-close";
+  closeBtn.setAttribute("aria-label", "閉じる");
+  closeBtn.appendChild(createSvgIcon("close", 16, "currentColor"));
+  closeBtn.addEventListener("click", () => {
     dismissToast(id, doc);
   });
   toast.appendChild(closeBtn);
@@ -299,7 +310,7 @@ export function showToast(options: ToastOptions, doc: Document = document): stri
 export function updateToast(
   id: string,
   options: Partial<ToastOptions>,
-  doc: Document = document
+  doc: Document = document,
 ): void {
   const instance = activeToasts.get(id);
   if (!instance) {
@@ -310,7 +321,7 @@ export function updateToast(
 
   // Update title if provided
   if (options.title !== undefined) {
-    const titleEl = toast.querySelector('.lta-toast-title');
+    const titleEl = toast.querySelector(".lta-toast-title");
     if (titleEl) {
       titleEl.textContent = options.title;
     }
@@ -318,13 +329,15 @@ export function updateToast(
 
   // Update message if provided
   if (options.message !== undefined) {
-    const content = toast.querySelector('.lta-toast-content');
-    let messageEl = toast.querySelector('.lta-toast-message') as HTMLParagraphElement | null;
+    const content = toast.querySelector(".lta-toast-content");
+    let messageEl = toast.querySelector(
+      ".lta-toast-message",
+    ) as HTMLParagraphElement | null;
 
     if (options.message) {
       if (!messageEl && content) {
-        messageEl = doc.createElement('p');
-        messageEl.className = 'lta-toast-message';
+        messageEl = doc.createElement("p");
+        messageEl.className = "lta-toast-message";
         content.appendChild(messageEl);
       }
       if (messageEl) {
@@ -340,11 +353,13 @@ export function updateToast(
     const color = TYPE_COLORS[options.type];
     toast.style.borderColor = color;
 
-    const iconContainer = toast.querySelector('.lta-toast-icon') as HTMLElement | null;
+    const iconContainer = toast.querySelector(
+      ".lta-toast-icon",
+    ) as HTMLElement | null;
     if (iconContainer) {
       iconContainer.style.backgroundColor = color;
-      iconContainer.textContent = '';
-      iconContainer.appendChild(createSvgIcon(options.type, 14, 'white'));
+      iconContainer.textContent = "";
+      iconContainer.appendChild(createSvgIcon(options.type, 14, "white"));
     }
   }
 
@@ -380,7 +395,7 @@ export function dismissToast(id: string, doc: Document = document): void {
   }
 
   // Add exit animation
-  instance.element.classList.add('lta-toast-exit');
+  instance.element.classList.add("lta-toast-exit");
 
   // Remove after animation
   setTimeout(() => {
@@ -411,35 +426,34 @@ export function showInfoToast(
   title: string,
   message?: string,
   duration?: number,
-  doc: Document = document
+  doc: Document = document,
 ): string {
-  return showToast({ title, message, type: 'info', duration }, doc);
+  return showToast({ title, message, type: "info", duration }, doc);
 }
 
 export function showSuccessToast(
   title: string,
   message?: string,
   duration?: number,
-  doc: Document = document
+  doc: Document = document,
 ): string {
-  return showToast({ title, message, type: 'success', duration }, doc);
+  return showToast({ title, message, type: "success", duration }, doc);
 }
 
 export function showWarningToast(
   title: string,
   message?: string,
   duration?: number,
-  doc: Document = document
+  doc: Document = document,
 ): string {
-  return showToast({ title, message, type: 'warning', duration }, doc);
+  return showToast({ title, message, type: "warning", duration }, doc);
 }
 
 export function showErrorToast(
   title: string,
   message?: string,
   duration?: number,
-  doc: Document = document
+  doc: Document = document,
 ): string {
-  return showToast({ title, message, type: 'error', duration }, doc);
+  return showToast({ title, message, type: "error", duration }, doc);
 }
-

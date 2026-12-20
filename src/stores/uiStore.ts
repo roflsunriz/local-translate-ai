@@ -2,11 +2,11 @@
  * UI state store using Zustand
  */
 
-import { create } from 'zustand';
+import { create } from "zustand";
 
-import type { ToastNotification } from '@/types/ui';
+import type { ToastNotification } from "@/types/ui";
 
-type SidebarTab = 'translate' | 'history';
+type SidebarTab = "translate" | "history";
 
 interface UIState {
   // Sidebar
@@ -22,7 +22,7 @@ interface UIState {
   setSidebarTab: (tab: SidebarTab) => void;
 
   // Toast actions
-  addToast: (toast: Omit<ToastNotification, 'id' | 'createdAt'>) => string;
+  addToast: (toast: Omit<ToastNotification, "id" | "createdAt">) => string;
   removeToast: (id: string) => void;
   clearToasts: () => void;
 
@@ -39,7 +39,7 @@ interface UIState {
 const DEFAULT_TOAST_DURATION = 5000;
 
 export const useUIStore = create<UIState>((set, get) => ({
-  sidebarTab: 'translate',
+  sidebarTab: "translate",
   toasts: [],
   isGlobalLoading: false,
 
@@ -85,19 +85,38 @@ export const useUIStore = create<UIState>((set, get) => ({
   },
 
   showSuccess: (title, message, duration) => {
-    return get().addToast({ type: 'success', title, message, duration: duration ?? DEFAULT_TOAST_DURATION });
+    return get().addToast({
+      type: "success",
+      title,
+      message,
+      duration: duration ?? DEFAULT_TOAST_DURATION,
+    });
   },
 
   showError: (title, message, duration) => {
-    return get().addToast({ type: 'error', title, message, duration: duration ?? DEFAULT_TOAST_DURATION });
+    return get().addToast({
+      type: "error",
+      title,
+      message,
+      duration: duration ?? DEFAULT_TOAST_DURATION,
+    });
   },
 
   showWarning: (title, message, duration) => {
-    return get().addToast({ type: 'warning', title, message, duration: duration ?? DEFAULT_TOAST_DURATION });
+    return get().addToast({
+      type: "warning",
+      title,
+      message,
+      duration: duration ?? DEFAULT_TOAST_DURATION,
+    });
   },
 
   showInfo: (title, message, duration) => {
-    return get().addToast({ type: 'info', title, message, duration: duration ?? DEFAULT_TOAST_DURATION });
+    return get().addToast({
+      type: "info",
+      title,
+      message,
+      duration: duration ?? DEFAULT_TOAST_DURATION,
+    });
   },
 }));
-

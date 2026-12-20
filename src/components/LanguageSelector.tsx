@@ -1,4 +1,4 @@
-import type { SupportedLanguage } from '@/types/settings';
+import type { SupportedLanguage } from "@/types/settings";
 
 interface LanguageSelectorProps {
   value: SupportedLanguage;
@@ -8,19 +8,19 @@ interface LanguageSelectorProps {
 }
 
 const LANGUAGES: { value: SupportedLanguage; label: string }[] = [
-  { value: 'auto', label: 'Auto Detect' },
-  { value: 'Japanese', label: 'Japanese' },
-  { value: 'English', label: 'English' },
-  { value: 'Chinese', label: 'Chinese' },
-  { value: 'Korean', label: 'Korean' },
-  { value: 'Spanish', label: 'Spanish' },
-  { value: 'Portuguese', label: 'Portuguese' },
-  { value: 'Russian', label: 'Russian' },
-  { value: 'Hindi', label: 'Hindi' },
-  { value: 'Arabic', label: 'Arabic' },
-  { value: 'French', label: 'French' },
-  { value: 'Bengali', label: 'Bengali' },
-  { value: 'Indonesian', label: 'Indonesian' },
+  { value: "auto", label: "Auto Detect" },
+  { value: "Japanese", label: "Japanese" },
+  { value: "English", label: "English" },
+  { value: "Chinese", label: "Chinese" },
+  { value: "Korean", label: "Korean" },
+  { value: "Spanish", label: "Spanish" },
+  { value: "Portuguese", label: "Portuguese" },
+  { value: "Russian", label: "Russian" },
+  { value: "Hindi", label: "Hindi" },
+  { value: "Arabic", label: "Arabic" },
+  { value: "French", label: "French" },
+  { value: "Bengali", label: "Bengali" },
+  { value: "Indonesian", label: "Indonesian" },
 ];
 
 export function LanguageSelector({
@@ -31,12 +31,14 @@ export function LanguageSelector({
 }: LanguageSelectorProps) {
   const options = includeAuto
     ? LANGUAGES
-    : LANGUAGES.filter((l) => l.value !== 'auto');
+    : LANGUAGES.filter((l) => l.value !== "auto");
 
   return (
     <select
       value={value}
-      onChange={(e) => { onChange(e.target.value as SupportedLanguage); }}
+      onChange={(e) => {
+        onChange(e.target.value as SupportedLanguage);
+      }}
       disabled={disabled}
       className="
         w-full rounded-md border px-3 py-2 text-sm
@@ -45,9 +47,9 @@ export function LanguageSelector({
         disabled:cursor-not-allowed disabled:opacity-50
       "
       style={{
-        backgroundColor: 'var(--color-bg-secondary)',
-        borderColor: 'var(--color-border)',
-        color: 'var(--color-text-primary)',
+        backgroundColor: "var(--color-bg-secondary)",
+        borderColor: "var(--color-border)",
+        color: "var(--color-text-primary)",
       }}
     >
       {options.map((lang) => (
@@ -58,4 +60,3 @@ export function LanguageSelector({
     </select>
   );
 }
-

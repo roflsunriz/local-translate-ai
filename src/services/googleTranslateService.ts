@@ -2,24 +2,25 @@
  * Google Translate Service (no API key required)
  */
 
-import type { SupportedLanguage } from '@/types/settings';
+import type { SupportedLanguage } from "@/types/settings";
 
-const GOOGLE_TRANSLATE_ENDPOINT = 'https://translate.googleapis.com/translate_a/single';
+const GOOGLE_TRANSLATE_ENDPOINT =
+  "https://translate.googleapis.com/translate_a/single";
 
 const LANG_CODE_MAP: Record<SupportedLanguage, string> = {
-  auto: 'auto',
-  Japanese: 'ja',
-  English: 'en',
-  Chinese: 'zh-CN',
-  Korean: 'ko',
-  Spanish: 'es',
-  Portuguese: 'pt',
-  Russian: 'ru',
-  Hindi: 'hi',
-  Arabic: 'ar',
-  French: 'fr',
-  Bengali: 'bn',
-  Indonesian: 'id',
+  auto: "auto",
+  Japanese: "ja",
+  English: "en",
+  Chinese: "zh-CN",
+  Korean: "ko",
+  Spanish: "es",
+  Portuguese: "pt",
+  Russian: "ru",
+  Hindi: "hi",
+  Arabic: "ar",
+  French: "fr",
+  Bengali: "bn",
+  Indonesian: "id",
 };
 
 type GoogleTranslateSegment = [string, string, ...unknown[]];
@@ -40,17 +41,17 @@ export class GoogleTranslateService {
     const tl = toGoogleLangCode(targetLanguage);
 
     const params = new URLSearchParams({
-      client: 'gtx',
+      client: "gtx",
       sl,
       tl,
-      dt: 't',
+      dt: "t",
       q: text,
     });
 
     const url = `${GOOGLE_TRANSLATE_ENDPOINT}?${params.toString()}`;
 
     const response = await fetch(url, {
-      method: 'GET',
+      method: "GET",
       signal: signal ?? null,
     });
 
@@ -75,25 +76,36 @@ export class GoogleTranslateService {
 
     for (let i = 0; i < texts.length; i++) {
       if (signal.aborted) {
-        throw new Error('Translation cancelled');
+        throw new Error("Translation cancelled");
       }
 
       const text = texts[i];
       if (!text || text.trim().length === 0) {
-        results.push('');
-        onProgress(i + 1, total, '');
+        results.push("");
+        onProgress(i + 1, total, "");
         continue;
       }
 
       try {
-        const result = await this.translate(text, sourceLanguage, targetLanguage, signal);
+        const result = await this.translate(
+          text,
+          sourceLanguage,
+          targetLanguage,
+          signal,
+        );
         results.push(result);
         onProgress(i + 1, total, result);
       } catch (error) {
-        if (signal.aborted || (error instanceof Error && error.name === 'AbortError')) {
+        if (
+          signal.aborted ||
+          (error instanceof Error && error.name === "AbortError")
+        ) {
           throw error;
         }
-        console.error(`Google Translate: failed to translate text at index ${i}:`, error);
+        console.error(
+          `Google Translate: failed to translate text at index ${i}:`,
+          error,
+        );
         results.push(text);
         onProgress(i + 1, total, text);
       }
@@ -105,12 +117,15 @@ export class GoogleTranslateService {
   private extractTranslatedText(data: GoogleTranslateResult): string {
     const segments = data[0];
     if (!Array.isArray(segments)) {
-      throw new Error('Unexpected Google Translate response format');
+      throw new Error("Unexpected Google Translate response format");
     }
 
     return segments
-      .filter((seg): seg is GoogleTranslateSegment => Array.isArray(seg) && typeof seg[0] === 'string')
+      .filter(
+        (seg): seg is GoogleTranslateSegment =>
+          Array.isArray(seg) && typeof seg[0] === "string",
+      )
       .map((seg) => seg[0])
-      .join('');
+      .join("");
   }
 }

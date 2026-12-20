@@ -4,25 +4,25 @@
 // web-ext run は dist/ の再ビルドを検知して拡張機能を自動リロードする。
 // Firefox は一時プロファイルで起動するため、普段使いのプロファイルには影響しない。
 
-import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const distManifest = resolve(rootDir, 'dist', 'manifest.json');
+const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const distManifest = resolve(rootDir, "dist", "manifest.json");
 
 const children = new Set();
 
 function run(command) {
   // Single command string with shell:true (constants only, no user input).
-  const child = spawn(command, { cwd: rootDir, stdio: 'inherit', shell: true });
+  const child = spawn(command, { cwd: rootDir, stdio: "inherit", shell: true });
   children.add(child);
-  child.on('error', (error) => {
+  child.on("error", (error) => {
     console.error(`[dev] failed to start "${command}": ${error.message}`);
     process.exitCode = 1;
   });
-  child.on('exit', () => {
+  child.on("exit", () => {
     children.delete(child);
   });
   return child;
@@ -33,19 +33,21 @@ function stopAll() {
     if (child.exitCode !== null || child.signalCode !== null) {
       continue;
     }
-    if (process.platform === 'win32' && child.pid !== undefined) {
-      spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+    if (process.platform === "win32" && child.pid !== undefined) {
+      spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
+        stdio: "ignore",
+      });
     } else {
-      child.kill('SIGTERM');
+      child.kill("SIGTERM");
     }
   }
 }
 
-process.on('SIGINT', stopAll);
-process.on('SIGTERM', stopAll);
-process.on('exit', stopAll);
+process.on("SIGINT", stopAll);
+process.on("SIGTERM", stopAll);
+process.on("exit", stopAll);
 
-run('vite build --watch --mode development --configLoader runner');
+run("vite build --watch --mode development --configLoader runner");
 
 // 初回ビルドで dist/manifest.json が生成されてから Firefox を起動する。
 const startedAt = Date.now();
@@ -59,10 +61,12 @@ await new Promise((done) => {
 });
 
 if (!existsSync(distManifest)) {
-  console.error('[dev] dist/manifest.json was not generated; leaving the watcher running.');
+  console.error(
+    "[dev] dist/manifest.json was not generated; leaving the watcher running.",
+  );
   process.exitCode = 1;
 } else {
-  run('web-ext run -s dist --firefox=firefox');
+  run("web-ext run -s dist --firefox=firefox");
 }
 
 await new Promise(() => {});

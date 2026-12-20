@@ -3,9 +3,9 @@
  * API keys are encrypted before storage and decrypted on retrieval
  */
 
-import { create } from 'zustand';
+import { create } from "zustand";
 
-import { encrypt, decrypt, isEncrypted } from '@/services/cryptoService';
+import { encrypt, decrypt, isEncrypted } from "@/services/cryptoService";
 
 import type {
   Settings,
@@ -13,13 +13,16 @@ import type {
   ExclusionPattern,
   ThemeMode,
   UILanguage,
-} from '@/types/settings';
-import { DEFAULT_SETTINGS, normalizePageTranslationConcurrency } from '@/types/settings';
+} from "@/types/settings";
+import {
+  DEFAULT_SETTINGS,
+  normalizePageTranslationConcurrency,
+} from "@/types/settings";
 
 function withProfileDefaults(profile: TranslationProfile): TranslationProfile {
   return {
     ...profile,
-    apiType: profile.apiType ?? 'openai',
+    apiType: profile.apiType ?? "openai",
     pageTranslationConcurrency: normalizePageTranslationConcurrency(
       profile.pageTranslationConcurrency,
     ),
@@ -45,7 +48,10 @@ interface SettingsState {
 
   // Exclusion pattern actions
   addExclusionPattern: (pattern: ExclusionPattern) => void;
-  updateExclusionPattern: (id: string, updates: Partial<ExclusionPattern>) => void;
+  updateExclusionPattern: (
+    id: string,
+    updates: Partial<ExclusionPattern>,
+  ) => void;
   deleteExclusionPattern: (id: string) => void;
   toggleExclusionPattern: (id: string) => void;
 
@@ -76,7 +82,7 @@ async function decryptApiKey(apiKey: string): Promise<string> {
   try {
     return await decrypt(apiKey);
   } catch (error) {
-    console.error('Failed to decrypt API key:', error);
+    console.error("Failed to decrypt API key:", error);
     return apiKey;
   }
 }
@@ -95,7 +101,7 @@ async function encryptApiKey(apiKey: string): Promise<string> {
   try {
     return await encrypt(apiKey);
   } catch (error) {
-    console.error('Failed to encrypt API key:', error);
+    console.error("Failed to encrypt API key:", error);
     return apiKey;
   }
 }
@@ -103,24 +109,28 @@ async function encryptApiKey(apiKey: string): Promise<string> {
 /**
  * Decrypt all API keys in profiles
  */
-async function decryptProfiles(profiles: TranslationProfile[]): Promise<TranslationProfile[]> {
+async function decryptProfiles(
+  profiles: TranslationProfile[],
+): Promise<TranslationProfile[]> {
   return Promise.all(
     profiles.map(async (profile) => ({
       ...withProfileDefaults(profile),
       apiKey: await decryptApiKey(profile.apiKey),
-    }))
+    })),
   );
 }
 
 /**
  * Encrypt all API keys in profiles
  */
-async function encryptProfiles(profiles: TranslationProfile[]): Promise<TranslationProfile[]> {
+async function encryptProfiles(
+  profiles: TranslationProfile[],
+): Promise<TranslationProfile[]> {
   return Promise.all(
     profiles.map(async (profile) => ({
       ...withProfileDefaults(profile),
       apiKey: await encryptApiKey(profile.apiKey),
-    }))
+    })),
   );
 }
 
@@ -130,7 +140,12 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   error: null,
 
   setSettings: (settings) => {
-    set({ settings: { ...settings, profiles: settings.profiles.map(withProfileDefaults) } });
+    set({
+      settings: {
+        ...settings,
+        profiles: settings.profiles.map(withProfileDefaults),
+      },
+    });
   },
 
   updateSettings: (partial) => {
@@ -164,7 +179,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       settings: {
         ...state.settings,
         profiles: state.settings.profiles.map((p) =>
-          p.id === id ? withProfileDefaults({ ...p, ...updates }) : p
+          p.id === id ? withProfileDefaults({ ...p, ...updates }) : p,
         ),
       },
     }));
@@ -173,7 +188,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   deleteProfile: (id) => {
     const { settings } = get();
     if (settings.profiles.length <= 1) {
-      set({ error: 'Cannot delete the last profile' });
+      set({ error: "Cannot delete the last profile" });
       return;
     }
     if (settings.activeProfileId === id) {
@@ -222,7 +237,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       settings: {
         ...state.settings,
         exclusionPatterns: state.settings.exclusionPatterns.map((p) =>
-          p.id === id ? { ...p, ...updates } : p
+          p.id === id ? { ...p, ...updates } : p,
         ),
       },
     }));
@@ -233,7 +248,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       settings: {
         ...state.settings,
         exclusionPatterns: state.settings.exclusionPatterns.filter(
-          (p) => p.id !== id
+          (p) => p.id !== id,
         ),
       },
     }));
@@ -244,7 +259,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       settings: {
         ...state.settings,
         exclusionPatterns: state.settings.exclusionPatterns.map((p) =>
-          p.id === id ? { ...p, enabled: !p.enabled } : p
+          p.id === id ? { ...p, enabled: !p.enabled } : p,
         ),
       },
     }));
@@ -273,10 +288,10 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   loadFromStorage: async () => {
     set({ isLoading: true, error: null });
     try {
-      const result = await browser.storage.local.get('settings');
-      if (result['settings']) {
-        const stored = result['settings'] as Partial<Settings>;
-        
+      const result = await browser.storage.local.get("settings");
+      if (result["settings"]) {
+        const stored = result["settings"] as Partial<Settings>;
+
         // Decrypt API keys in profiles
         let profiles = stored.profiles ?? DEFAULT_SETTINGS.profiles;
         profiles = await decryptProfiles(profiles);
@@ -289,7 +304,8 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
         set({ isLoading: false });
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to load settings';
+      const message =
+        error instanceof Error ? error.message : "Failed to load settings";
       set({ error: message, isLoading: false });
     }
   },
@@ -300,10 +316,11 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       // Encrypt API keys before saving
       const encryptedProfiles = await encryptProfiles(settings.profiles);
       const settingsToSave = { ...settings, profiles: encryptedProfiles };
-      
+
       await browser.storage.local.set({ settings: settingsToSave });
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to save settings';
+      const message =
+        error instanceof Error ? error.message : "Failed to save settings";
       set({ error: message });
     }
   },

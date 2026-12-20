@@ -1,6 +1,9 @@
-import type { TextareaHTMLAttributes } from 'react';
+import type { TextareaHTMLAttributes } from "react";
 
-interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange'> {
+interface TextAreaProps extends Omit<
+  TextareaHTMLAttributes<HTMLTextAreaElement>,
+  "onChange"
+> {
   value: string;
   onChange?: (value: string) => void;
 }
@@ -8,7 +11,7 @@ interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>
 export function TextArea({
   value,
   onChange,
-  className = '',
+  className = "",
   ...props
 }: TextAreaProps) {
   return (
@@ -23,12 +26,11 @@ export function TextArea({
         ${className}
       `}
       style={{
-        backgroundColor: 'var(--color-bg-secondary)',
-        borderColor: 'var(--color-border)',
-        color: 'var(--color-text-primary)',
+        backgroundColor: "var(--color-bg-secondary)",
+        borderColor: "var(--color-border)",
+        color: "var(--color-text-primary)",
       }}
       {...props}
     />
   );
 }
-

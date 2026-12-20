@@ -7,13 +7,13 @@
  * 単位の倍率定義
  */
 const UNIT_MULTIPLIERS: Record<string, number> = {
-  k: 1e3,       // Thousand (千)
+  k: 1e3, // Thousand (千)
   K: 1e3,
-  m: 1e6,       // Million (百万)
+  m: 1e6, // Million (百万)
   M: 1e6,
-  b: 1e9,       // Billion (十億)
+  b: 1e9, // Billion (十億)
   B: 1e9,
-  t: 1e12,      // Trillion (兆)
+  t: 1e12, // Trillion (兆)
   T: 1e12,
 };
 
@@ -50,7 +50,7 @@ interface ConversionResult {
   conversions: Array<{
     original: string;
     converted: string;
-    type: 'currency' | 'params';
+    type: "currency" | "params";
   }>;
 }
 
@@ -65,26 +65,28 @@ function formatJapaneseNumber(value: number, includeYen: boolean): string {
   // 兆 (10^12)
   if (absValue >= 1e12) {
     const cho = value / 1e12;
-    const formatted = cho % 1 === 0 ? cho.toFixed(0) : cho.toFixed(2).replace(/\.?0+$/, '');
-    return `${Number(formatted).toLocaleString('ja-JP')}兆${includeYen ? '円' : ''}`;
+    const formatted =
+      cho % 1 === 0 ? cho.toFixed(0) : cho.toFixed(2).replace(/\.?0+$/, "");
+    return `${Number(formatted).toLocaleString("ja-JP")}兆${includeYen ? "円" : ""}`;
   }
 
   // 億 (10^8)
   if (absValue >= 1e8) {
     const oku = value / 1e8;
-    const formatted = oku % 1 === 0 ? oku.toFixed(0) : oku.toFixed(2).replace(/\.?0+$/, '');
-    return `${Number(formatted).toLocaleString('ja-JP')}億${includeYen ? '円' : ''}`;
+    const formatted =
+      oku % 1 === 0 ? oku.toFixed(0) : oku.toFixed(2).replace(/\.?0+$/, "");
+    return `${Number(formatted).toLocaleString("ja-JP")}億${includeYen ? "円" : ""}`;
   }
 
   // 万 (10^4)
   if (absValue >= 1e4) {
     const man = value / 1e4;
     const formatted = man % 1 === 0 ? man.toFixed(0) : man.toFixed(0);
-    return `${Number(formatted).toLocaleString('ja-JP')}万${includeYen ? '円' : ''}`;
+    return `${Number(formatted).toLocaleString("ja-JP")}万${includeYen ? "円" : ""}`;
   }
 
   // 千未満
-  return `${value.toLocaleString('ja-JP')}${includeYen ? '円' : ''}`;
+  return `${value.toLocaleString("ja-JP")}${includeYen ? "円" : ""}`;
 }
 
 /**
@@ -97,7 +99,7 @@ function normalizeUsdFormat(amount: number, unit: string | undefined): string {
     return `$${amount}${unit.toUpperCase()}`;
   }
   // カンマ区切りで表示
-  return `$${amount.toLocaleString('en-US')}`;
+  return `$${amount.toLocaleString("en-US")}`;
 }
 
 /**
@@ -114,7 +116,7 @@ function normalizeParamFormat(amount: number, unit: string): string {
  * 例: $20 -> $20 (3,100円), $100K -> $100K (1,550万円)
  */
 export function convertUsdToJpy(text: string, rate: number): ConversionResult {
-  const conversions: ConversionResult['conversions'] = [];
+  const conversions: ConversionResult["conversions"] = [];
   let result = text;
 
   // 既に変換済みの箇所をスキップするためのマーカー
@@ -124,49 +126,52 @@ export function convertUsdToJpy(text: string, rate: number): ConversionResult {
     // パターンごとにリセット
     pattern.lastIndex = 0;
 
-    result = result.replace(pattern, (match, amountStr: string, unit: string | undefined, offset: number) => {
-      // 既に処理済みの範囲かチェック
-      const matchEnd = offset + match.length;
-      if (processedRanges.some(r => offset >= r.start && offset < r.end)) {
-        return match;
-      }
+    result = result.replace(
+      pattern,
+      (match, amountStr: string, unit: string | undefined, offset: number) => {
+        // 既に処理済みの範囲かチェック
+        const matchEnd = offset + match.length;
+        if (processedRanges.some((r) => offset >= r.start && offset < r.end)) {
+          return match;
+        }
 
-      // 既に変換済み（括弧付き円表記がある）かチェック
-      if (/\([^)]*円\)/.test(match)) {
-        return match;
-      }
+        // 既に変換済み（括弧付き円表記がある）かチェック
+        if (/\([^)]*円\)/.test(match)) {
+          return match;
+        }
 
-      const cleanAmount = amountStr.replace(/,/g, '');
-      const numericAmount = parseFloat(cleanAmount);
-      if (isNaN(numericAmount)) {
-        return match;
-      }
+        const cleanAmount = amountStr.replace(/,/g, "");
+        const numericAmount = parseFloat(cleanAmount);
+        if (isNaN(numericAmount)) {
+          return match;
+        }
 
-      // 単位の倍率を適用
-      let totalUsd = numericAmount;
-      if (unit && UNIT_MULTIPLIERS[unit] !== undefined) {
-        totalUsd = numericAmount * UNIT_MULTIPLIERS[unit];
-      }
+        // 単位の倍率を適用
+        let totalUsd = numericAmount;
+        if (unit && UNIT_MULTIPLIERS[unit] !== undefined) {
+          totalUsd = numericAmount * UNIT_MULTIPLIERS[unit];
+        }
 
-      const jpyAmount = Math.round(totalUsd * rate);
-      const formattedJpy = formatJapaneseNumber(jpyAmount, true);
+        const jpyAmount = Math.round(totalUsd * rate);
+        const formattedJpy = formatJapaneseNumber(jpyAmount, true);
 
-      // 正規化されたドル表記
-      const normalizedUsd = normalizeUsdFormat(numericAmount, unit);
+        // 正規化されたドル表記
+        const normalizedUsd = normalizeUsdFormat(numericAmount, unit);
 
-      const converted = `${normalizedUsd} (${formattedJpy})`;
+        const converted = `${normalizedUsd} (${formattedJpy})`;
 
-      conversions.push({
-        original: match,
-        converted,
-        type: 'currency',
-      });
+        conversions.push({
+          original: match,
+          converted,
+          type: "currency",
+        });
 
-      // 処理済み範囲を記録
-      processedRanges.push({ start: offset, end: matchEnd });
+        // 処理済み範囲を記録
+        processedRanges.push({ start: offset, end: matchEnd });
 
-      return converted;
-    });
+        return converted;
+      },
+    );
   }
 
   return { text: result, conversions };
@@ -177,7 +182,7 @@ export function convertUsdToJpy(text: string, rate: number): ConversionResult {
  * 例: 140B -> 140B (1,400億), 7B -> 7B (70億)
  */
 export function addParamDescriptions(text: string): ConversionResult {
-  const conversions: ConversionResult['conversions'] = [];
+  const conversions: ConversionResult["conversions"] = [];
   let result = text;
 
   // 既に変換済みの箇所をスキップするためのセット
@@ -186,57 +191,60 @@ export function addParamDescriptions(text: string): ConversionResult {
   for (const pattern of PARAM_PATTERNS) {
     pattern.lastIndex = 0;
 
-    result = result.replace(pattern, (match, amountStr: string, unit: string) => {
-      // 既に変換済み（括弧付き日本語表記がある）かチェック
-      if (/\([^)]*[億万]\)/.test(match)) {
-        return match;
-      }
-
-      // 同じマッチを二重処理しないようにする
-      if (processedMatches.has(match)) {
-        return match;
-      }
-
-      const numericAmount = parseFloat(amountStr);
-      if (isNaN(numericAmount)) {
-        return match;
-      }
-
-      // 単位に基づいて日本語の数値を計算
-      let japaneseValue: number;
-      const upperUnit = unit.toUpperCase();
-
-      switch (upperUnit) {
-        case 'T': // Trillion = 兆
-          japaneseValue = numericAmount * 1e12;
-          break;
-        case 'B': // Billion = 十億
-          japaneseValue = numericAmount * 1e9;
-          break;
-        case 'M': // Million = 百万
-          japaneseValue = numericAmount * 1e6;
-          break;
-        default:
+    result = result.replace(
+      pattern,
+      (match, amountStr: string, unit: string) => {
+        // 既に変換済み（括弧付き日本語表記がある）かチェック
+        if (/\([^)]*[億万]\)/.test(match)) {
           return match;
-      }
+        }
 
-      const formattedJapanese = formatJapaneseNumber(japaneseValue, false);
+        // 同じマッチを二重処理しないようにする
+        if (processedMatches.has(match)) {
+          return match;
+        }
 
-      // 正規化されたパラメータ表記
-      const normalizedParam = normalizeParamFormat(numericAmount, unit);
+        const numericAmount = parseFloat(amountStr);
+        if (isNaN(numericAmount)) {
+          return match;
+        }
 
-      const converted = `${normalizedParam} (${formattedJapanese})`;
+        // 単位に基づいて日本語の数値を計算
+        let japaneseValue: number;
+        const upperUnit = unit.toUpperCase();
 
-      conversions.push({
-        original: match,
-        converted,
-        type: 'params',
-      });
+        switch (upperUnit) {
+          case "T": // Trillion = 兆
+            japaneseValue = numericAmount * 1e12;
+            break;
+          case "B": // Billion = 十億
+            japaneseValue = numericAmount * 1e9;
+            break;
+          case "M": // Million = 百万
+            japaneseValue = numericAmount * 1e6;
+            break;
+          default:
+            return match;
+        }
 
-      processedMatches.add(match);
+        const formattedJapanese = formatJapaneseNumber(japaneseValue, false);
 
-      return converted;
-    });
+        // 正規化されたパラメータ表記
+        const normalizedParam = normalizeParamFormat(numericAmount, unit);
+
+        const converted = `${normalizedParam} (${formattedJapanese})`;
+
+        conversions.push({
+          original: match,
+          converted,
+          type: "params",
+        });
+
+        processedMatches.add(match);
+
+        return converted;
+      },
+    );
   }
 
   return { text: result, conversions };
@@ -250,7 +258,7 @@ export function applyConversions(
   options: {
     usdToJpy?: { enabled: boolean; rate: number };
     paramConversion?: { enabled: boolean };
-  }
+  },
 ): string {
   let result = text;
 

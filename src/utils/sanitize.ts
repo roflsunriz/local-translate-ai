@@ -58,18 +58,18 @@ export function removeChatTemplateTokens(text: string): string {
 
   // Remove complete template patterns
   for (const pattern of CHAT_TEMPLATE_PATTERNS) {
-    result = result.replace(pattern, '');
+    result = result.replace(pattern, "");
   }
 
   // Remove incomplete trailing patterns
   for (const pattern of INCOMPLETE_OUTPUT_PATTERNS) {
-    result = result.replace(pattern, '');
+    result = result.replace(pattern, "");
   }
 
   // Clean up any resulting multiple spaces or newlines
   result = result
-    .replace(/\n{3,}/g, '\n\n')  // Max 2 consecutive newlines
-    .replace(/ {2,}/g, ' ')       // Max 1 consecutive space
+    .replace(/\n{3,}/g, "\n\n") // Max 2 consecutive newlines
+    .replace(/ {2,}/g, " ") // Max 1 consecutive space
     .trim();
 
   return result;
@@ -120,8 +120,8 @@ function removeWrappingQuotes(text: string): string {
   if (
     (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
     (trimmed.startsWith("'") && trimmed.endsWith("'")) ||
-    (trimmed.startsWith('「') && trimmed.endsWith('」')) ||
-    (trimmed.startsWith('『') && trimmed.endsWith('』'))
+    (trimmed.startsWith("「") && trimmed.endsWith("」")) ||
+    (trimmed.startsWith("『") && trimmed.endsWith("』"))
   ) {
     // Only remove if it looks like the entire text is wrapped
     // (not just a quote at the beginning of a sentence)
@@ -156,7 +156,7 @@ function removeLLMPrefixes(text: string): string {
 
   let result = text;
   for (const pattern of prefixPatterns) {
-    result = result.replace(pattern, '');
+    result = result.replace(pattern, "");
   }
 
   return result.trim();
@@ -169,7 +169,10 @@ function removeLLMPrefixes(text: string): string {
  * @param accumulated - Accumulated text so far (for context)
  * @returns Sanitized chunk
  */
-export function sanitizeStreamingChunk(chunk: string, _accumulated: string): string {
+export function sanitizeStreamingChunk(
+  chunk: string,
+  _accumulated: string,
+): string {
   // For streaming, we do minimal sanitization on individual chunks
   // Full sanitization happens on the accumulated result
   // This prevents removing partial tokens that might be valid text
@@ -183,7 +186,7 @@ export function sanitizeStreamingChunk(chunk: string, _accumulated: string): str
 
   let result = chunk;
   for (const pattern of safePatterns) {
-    result = result.replace(pattern, '');
+    result = result.replace(pattern, "");
   }
 
   return result;
@@ -198,4 +201,3 @@ export function sanitizeStreamingChunk(chunk: string, _accumulated: string): str
 export function sanitizeAccumulatedResult(accumulated: string): string {
   return sanitizeTranslationResult(accumulated);
 }
-

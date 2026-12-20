@@ -5,9 +5,11 @@
 ## 0. 前提条件
 
 ### 全OS共通
+
 - **Python**: モデルのダウンロードに `hf` を使う場合に必要です。公式サイトからインストールしてください。
 
 ### Windowsでソースからビルドする場合
+
 - **Git**: ソースコードの取得に必要です。公式サイトからインストールしてください。
 - **Visual Studio**: C++のコンパイラが必要です。「C++によるデスクトップ開発」ワークロードをインストールしたVisual Studio 2019 Community以降を推奨します。
 - **CMake**: ビルドシステムの生成に必要です。公式サイトからインストールしてください。
@@ -67,7 +69,7 @@ cmake --build build --config Release -j
 
 #### Windows の場合
 
-*Windowsでは、前提条件でインストールしたCMakeとVisual Studio 2019 Community以降が必要です。*
+_Windowsでは、前提条件でインストールしたCMakeとVisual Studio 2019 Community以降が必要です。_
 
 ```powershell
 # ビルド用ディレクトリを作成
@@ -138,7 +140,7 @@ llama.cpp/
 
 `llama-server` を使用して、OpenAI互換のAPIサーバーを起動します。
 
-```bash 
+```bash
 # macOS / Linux / Windows (ソースからビルドした場合) 
 ./llama-server -m ./models/plamo-3-translate-2b-Q4_K_M.gguf --port 3002 --host 127.0.0.1 -c 16384 --alias plamo-3-translate --jinja --no-prefill-assistant
 

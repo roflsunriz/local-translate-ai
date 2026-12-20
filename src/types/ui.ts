@@ -2,11 +2,11 @@
  * UI-related types
  */
 
-import type { TranslationStatus } from './translation';
+import type { TranslationStatus } from "./translation";
 
 export interface ToastNotification {
   id: string;
-  type: 'info' | 'success' | 'warning' | 'error';
+  type: "info" | "success" | "warning" | "error";
   title: string;
   message: string;
   duration: number;
@@ -15,7 +15,7 @@ export interface ToastNotification {
 
 export interface SidebarState {
   isOpen: boolean;
-  activeTab: 'translate' | 'history' | 'settings';
+  activeTab: "translate" | "history" | "settings";
 }
 
 export interface TranslationUIState {
@@ -30,7 +30,7 @@ export interface TranslationUIState {
 export interface PopupPosition {
   x: number;
   y: number;
-  anchor: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  anchor: "top-left" | "top-right" | "bottom-left" | "bottom-right";
 }
 
 export interface SelectionInfo {
@@ -39,7 +39,7 @@ export interface SelectionInfo {
   position: PopupPosition;
 }
 
-export type TabId = 'general' | 'api' | 'prompt' | 'advanced' | 'shortcuts';
+export type TabId = "general" | "api" | "prompt" | "advanced" | "shortcuts";
 
 export interface SettingsTabConfig {
   id: TabId;
@@ -48,10 +48,9 @@ export interface SettingsTabConfig {
 }
 
 export const SETTINGS_TABS: SettingsTabConfig[] = [
-  { id: 'general', labelKey: 'settings.tabs.general', icon: '⚙️' },
-  { id: 'api', labelKey: 'settings.tabs.api', icon: '🔌' },
-  { id: 'prompt', labelKey: 'settings.tabs.prompt', icon: '💬' },
-  { id: 'advanced', labelKey: 'settings.tabs.advanced', icon: '🔧' },
-  { id: 'shortcuts', labelKey: 'settings.tabs.shortcuts', icon: '⌨️' },
+  { id: "general", labelKey: "settings.tabs.general", icon: "⚙️" },
+  { id: "api", labelKey: "settings.tabs.api", icon: "🔌" },
+  { id: "prompt", labelKey: "settings.tabs.prompt", icon: "💬" },
+  { id: "advanced", labelKey: "settings.tabs.advanced", icon: "🔧" },
+  { id: "shortcuts", labelKey: "settings.tabs.shortcuts", icon: "⌨️" },
 ];
-

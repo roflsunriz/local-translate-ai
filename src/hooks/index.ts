@@ -2,5 +2,4 @@
  * Central export for hooks
  */
 
-export { useTranslation } from './useTranslation';
-
+export { useTranslation } from "./useTranslation";

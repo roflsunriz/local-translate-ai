@@ -2,14 +2,14 @@
  * Translation store using Zustand
  */
 
-import { create } from 'zustand';
+import { create } from "zustand";
 
 import type {
   TranslationStatus,
   TranslationHistoryItem,
   TranslationError,
-} from '@/types/translation';
-import type { SupportedLanguage } from '@/types/settings';
+} from "@/types/translation";
+import type { SupportedLanguage } from "@/types/settings";
 
 interface TranslationState {
   // Input/Output
@@ -61,10 +61,10 @@ interface TranslationState {
 }
 
 export const useTranslationStore = create<TranslationState>((set, get) => ({
-  inputText: '',
-  outputText: '',
-  streamingText: '',
-  status: 'idle',
+  inputText: "",
+  outputText: "",
+  streamingText: "",
+  status: "idle",
   currentRequestId: null,
   error: null,
   history: [],
@@ -92,11 +92,11 @@ export const useTranslationStore = create<TranslationState>((set, get) => ({
 
   clearTexts: () => {
     set({
-      inputText: '',
-      outputText: '',
-      streamingText: '',
+      inputText: "",
+      outputText: "",
+      streamingText: "",
       error: null,
-      status: 'idle',
+      status: "idle",
       currentRequestId: null,
     });
   },
@@ -147,32 +147,33 @@ export const useTranslationStore = create<TranslationState>((set, get) => ({
 
   startTranslation: (requestId) => {
     set({
-      status: 'translating',
+      status: "translating",
       currentRequestId: requestId,
       error: null,
-      outputText: '',
-      streamingText: '',
+      outputText: "",
+      streamingText: "",
     });
   },
 
   completeTranslation: (text) => {
-    const { inputText, sourceLanguage, targetLanguage, currentRequestId } = get();
+    const { inputText, sourceLanguage, targetLanguage, currentRequestId } =
+      get();
 
     // Create history item
     const historyItem: TranslationHistoryItem = {
       id: currentRequestId ?? crypto.randomUUID(),
       sourceText: inputText,
       translatedText: text,
-      sourceLanguage: sourceLanguage ?? 'auto',
-      targetLanguage: targetLanguage ?? 'Japanese',
+      sourceLanguage: sourceLanguage ?? "auto",
+      targetLanguage: targetLanguage ?? "Japanese",
       timestamp: Date.now(),
-      profileId: '', // Will be set by background script
+      profileId: "", // Will be set by background script
     };
 
     set((state) => ({
-      status: 'completed',
+      status: "completed",
       outputText: text,
-      streamingText: '',
+      streamingText: "",
       currentRequestId: null,
       history: [historyItem, ...state.history],
     }));
@@ -180,19 +181,18 @@ export const useTranslationStore = create<TranslationState>((set, get) => ({
 
   failTranslation: (error) => {
     set({
-      status: 'error',
+      status: "error",
       error,
       currentRequestId: null,
-      streamingText: '',
+      streamingText: "",
     });
   },
 
   cancelTranslation: () => {
     set({
-      status: 'cancelled',
+      status: "cancelled",
       currentRequestId: null,
-      streamingText: '',
+      streamingText: "",
     });
   },
 }));
-

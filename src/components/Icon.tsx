@@ -32,38 +32,38 @@ import {
   mdiSwapHorizontal,
   mdiChevronRight,
   mdiChevronLeft,
-} from '@mdi/js';
+} from "@mdi/js";
 
 export type IconName =
-  | 'settings'
-  | 'api'
-  | 'message'
-  | 'tune'
-  | 'keyboard'
-  | 'translate'
-  | 'history'
-  | 'copy'
-  | 'close'
-  | 'check'
-  | 'error'
-  | 'info'
-  | 'warning'
-  | 'delete'
-  | 'add'
-  | 'edit'
-  | 'refresh'
-  | 'cancel'
-  | 'send'
-  | 'github'
-  | 'export'
-  | 'import'
-  | 'dark'
-  | 'light'
-  | 'theme'
-  | 'globe'
-  | 'swap'
-  | 'chevronRight'
-  | 'chevronLeft';
+  | "settings"
+  | "api"
+  | "message"
+  | "tune"
+  | "keyboard"
+  | "translate"
+  | "history"
+  | "copy"
+  | "close"
+  | "check"
+  | "error"
+  | "info"
+  | "warning"
+  | "delete"
+  | "add"
+  | "edit"
+  | "refresh"
+  | "cancel"
+  | "send"
+  | "github"
+  | "export"
+  | "import"
+  | "dark"
+  | "light"
+  | "theme"
+  | "globe"
+  | "swap"
+  | "chevronRight"
+  | "chevronLeft";
 
 const iconMap: Record<IconName, string> = {
   settings: mdiCog,
@@ -116,7 +116,7 @@ export function MdiIcon({ name, size = 24, color, className }: MdiIconProps) {
       viewBox="0 0 24 24"
       width={size}
       height={size}
-      fill={color ?? 'currentColor'}
+      fill={color ?? "currentColor"}
       className={className}
       role="presentation"
       aria-hidden="true"

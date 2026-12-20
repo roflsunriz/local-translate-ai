@@ -2,16 +2,24 @@
  * Background Script - Handles API communication, caching, and message routing
  */
 
-import { GoogleTranslateService } from '@/services/googleTranslateService';
-import { HistoryService } from '@/services/historyService';
-import { SettingsService } from '@/services/settingsService';
-import { Plamo3LanguageError, TranslationService } from '@/services/translationService';
-import { resolveLanguage, t as translate } from '@/i18n';
-import { applyConversions } from '@/utils/currency';
-import { sanitizeAccumulatedResult } from '@/utils/sanitize';
+import { GoogleTranslateService } from "@/services/googleTranslateService";
+import { HistoryService } from "@/services/historyService";
+import { SettingsService } from "@/services/settingsService";
+import {
+  Plamo3LanguageError,
+  TranslationService,
+} from "@/services/translationService";
+import { resolveLanguage, t as translate } from "@/i18n";
+import { applyConversions } from "@/utils/currency";
+import { sanitizeAccumulatedResult } from "@/utils/sanitize";
 
-import type { ExtensionMessage, TranslateTextMessage, TranslatePageMessage, DeleteHistoryItemMessage } from '@/types/messages';
-import type { Settings, SupportedLanguage } from '@/types/settings';
+import type {
+  ExtensionMessage,
+  TranslateTextMessage,
+  TranslatePageMessage,
+  DeleteHistoryItemMessage,
+} from "@/types/messages";
+import type { Settings, SupportedLanguage } from "@/types/settings";
 
 // Initialize services
 const translationService = new TranslationService();
@@ -69,7 +77,10 @@ async function broadcastMessage(message: unknown): Promise<void> {
  */
 async function sendToActiveTab(message: unknown): Promise<void> {
   try {
-    const tabs = await browser.tabs.query({ active: true, currentWindow: true });
+    const tabs = await browser.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
     const tab = tabs[0];
     if (tab?.id !== undefined) {
       void browser.tabs.sendMessage(tab.id, message).catch(() => {
@@ -83,7 +94,10 @@ async function sendToActiveTab(message: unknown): Promise<void> {
 
 async function getActiveTabId(): Promise<number | undefined> {
   try {
-    const tabs = await browser.tabs.query({ active: true, currentWindow: true });
+    const tabs = await browser.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
     return tabs[0]?.id;
   } catch {
     return undefined;
@@ -92,7 +106,7 @@ async function getActiveTabId(): Promise<number | undefined> {
 
 async function sendToTargetTab(
   targetTabId: number | undefined,
-  message: unknown
+  message: unknown,
 ): Promise<void> {
   if (targetTabId !== undefined) {
     void browser.tabs.sendMessage(targetTabId, message).catch(() => {
@@ -105,63 +119,67 @@ async function sendToTargetTab(
 }
 
 // Message handler - Firefox requires returning a Promise for async responses
-browser.runtime.onMessage.addListener((
-  message: ExtensionMessage,
-  sender: browser.runtime.MessageSender
-): Promise<unknown> | undefined => {
-  // Return a Promise for async handling (Firefox WebExtension pattern)
-  return handleMessage(message, sender).catch((error: unknown) => {
-    console.error('Message handler error:', error);
-    return { error: String(error) };
-  });
-});
+browser.runtime.onMessage.addListener(
+  (
+    message: ExtensionMessage,
+    sender: browser.runtime.MessageSender,
+  ): Promise<unknown> | undefined => {
+    // Return a Promise for async handling (Firefox WebExtension pattern)
+    return handleMessage(message, sender).catch((error: unknown) => {
+      console.error("Message handler error:", error);
+      return { error: String(error) };
+    });
+  },
+);
 
 async function handleMessage(
   message: ExtensionMessage,
-  sender?: browser.runtime.MessageSender
+  sender?: browser.runtime.MessageSender,
 ): Promise<unknown> {
   switch (message.type) {
-    case 'TRANSLATE_TEXT':
+    case "TRANSLATE_TEXT":
       return handleTranslateText(message, sender?.tab?.id);
 
-    case 'TRANSLATE_PAGE':
+    case "TRANSLATE_PAGE":
       return handleTranslatePage(message, sender?.tab?.id);
 
-    case 'CANCEL_TRANSLATION':
+    case "CANCEL_TRANSLATION":
       handleCancelTranslation(message.payload.requestId);
       return { success: true };
 
-    case 'GET_SETTINGS':
+    case "GET_SETTINGS":
       return handleGetSettings();
 
-    case 'SAVE_SETTINGS':
+    case "SAVE_SETTINGS":
       return handleSaveSettings(message.payload.settings);
 
-    case 'GET_HISTORY':
+    case "GET_HISTORY":
       return handleGetHistory(message.payload);
 
-    case 'CLEAR_HISTORY':
+    case "CLEAR_HISTORY":
       return handleClearHistory();
 
-    case 'DELETE_HISTORY_ITEM':
-      return handleDeleteHistoryItem((message as DeleteHistoryItemMessage).payload.id);
+    case "DELETE_HISTORY_ITEM":
+      return handleDeleteHistoryItem(
+        (message as DeleteHistoryItemMessage).payload.id,
+      );
 
     default:
-      console.warn('Unknown message type:', message.type);
-      return { error: 'Unknown message type' };
+      console.warn("Unknown message type:", message.type);
+      return { error: "Unknown message type" };
   }
 }
 
 async function handleTranslateText(
   message: TranslateTextMessage,
-  targetTabId?: number
+  targetTabId?: number,
 ): Promise<unknown> {
   const { requestId, text, sourceLanguage, targetLanguage, profileId, stream } =
     message.payload;
 
   // Create abort controller for this request
   const abortController = new AbortController();
-  const resolvedTargetTabId = targetTabId ?? await getActiveTabId();
+  const resolvedTargetTabId = targetTabId ?? (await getActiveTabId());
   activeRequests.set(requestId, {
     controller: abortController,
     targetTabId: resolvedTargetTabId,
@@ -170,19 +188,21 @@ async function handleTranslateText(
   // Show progress bar on active tab (indeterminate mode for text translation)
   // Also includes translationKind for toast notification
   void sendToTargetTab(resolvedTargetTabId, {
-    type: 'SHOW_PROGRESS_BAR',
+    type: "SHOW_PROGRESS_BAR",
     timestamp: Date.now(),
-    payload: { indeterminate: true, requestId, translationKind: 'selection' },
+    payload: { indeterminate: true, requestId, translationKind: "selection" },
   });
 
   try {
     const startTime = Date.now();
     const settings = await settingsService.getSettings();
     const effectiveProfileId = profileId || settings.activeProfileId;
-    const profile = settings.profiles.find((p) => p.id === effectiveProfileId) ?? settings.profiles[0];
+    const profile =
+      settings.profiles.find((p) => p.id === effectiveProfileId) ??
+      settings.profiles[0];
 
     if (!profile) {
-      throw new Error('Profile not found');
+      throw new Error("Profile not found");
     }
 
     const effectiveSourceLanguage = sourceLanguage ?? profile.sourceLanguage;
@@ -215,7 +235,7 @@ async function handleTranslateText(
       );
 
       const convertedText = sanitizeAccumulatedResult(
-        applyConversions(rawResult, conversionOptions)
+        applyConversions(rawResult, conversionOptions),
       );
 
       if (settings.historyEnabled) {
@@ -226,17 +246,17 @@ async function handleTranslateText(
           sourceLanguage: effectiveSourceLanguage,
           targetLanguage: effectiveTargetLanguage,
           timestamp: Date.now(),
-          profileId: 'google-translate',
+          profileId: "google-translate",
         });
       }
 
       void sendToTargetTab(resolvedTargetTabId, {
-        type: 'HIDE_PROGRESS_BAR',
+        type: "HIDE_PROGRESS_BAR",
         timestamp: Date.now(),
       });
 
       const response = {
-        type: 'TRANSLATE_TEXT_RESULT',
+        type: "TRANSLATE_TEXT_RESULT",
         timestamp: Date.now(),
         payload: {
           id: crypto.randomUUID(),
@@ -264,22 +284,24 @@ async function handleTranslateText(
         (chunk, accumulated) => {
           // Apply conversions and sanitize accumulated text for display
           const convertedAccumulated = sanitizeAccumulatedResult(
-            applyConversions(accumulated, conversionOptions)
+            applyConversions(accumulated, conversionOptions),
           );
 
           // Send streaming chunk to all listeners (sidebar, content script)
           void broadcastMessage({
-            type: 'TRANSLATE_TEXT_STREAM_CHUNK',
+            type: "TRANSLATE_TEXT_STREAM_CHUNK",
             timestamp: Date.now(),
             payload: { requestId, chunk, accumulated: convertedAccumulated },
           });
-        }
+        },
       );
 
       // Get final result, apply conversions and sanitize
       const rawResult = translationService.getLastResult();
       const result = rawResult
-        ? sanitizeAccumulatedResult(applyConversions(rawResult, conversionOptions))
+        ? sanitizeAccumulatedResult(
+            applyConversions(rawResult, conversionOptions),
+          )
         : null;
       if (result) {
         // Save to history if enabled
@@ -297,12 +319,12 @@ async function handleTranslateText(
 
         // Hide progress bar
         void sendToTargetTab(resolvedTargetTabId, {
-          type: 'HIDE_PROGRESS_BAR',
+          type: "HIDE_PROGRESS_BAR",
           timestamp: Date.now(),
         });
 
         const response = {
-          type: 'TRANSLATE_TEXT_STREAM_END',
+          type: "TRANSLATE_TEXT_STREAM_END",
           timestamp: Date.now(),
           payload: {
             id: crypto.randomUUID(),
@@ -325,7 +347,7 @@ async function handleTranslateText(
 
       // Hide progress bar even if no result
       void sendToTargetTab(resolvedTargetTabId, {
-        type: 'HIDE_PROGRESS_BAR',
+        type: "HIDE_PROGRESS_BAR",
         timestamp: Date.now(),
       });
 
@@ -337,12 +359,12 @@ async function handleTranslateText(
         effectiveSourceLanguage,
         effectiveTargetLanguage,
         profile,
-        abortController.signal
+        abortController.signal,
       );
 
       // Apply conversions and sanitize result
       const convertedText = sanitizeAccumulatedResult(
-        applyConversions(rawResult.translatedText, conversionOptions)
+        applyConversions(rawResult.translatedText, conversionOptions),
       );
 
       // Save to history if enabled (with converted text)
@@ -360,12 +382,12 @@ async function handleTranslateText(
 
       // Hide progress bar
       void sendToTargetTab(resolvedTargetTabId, {
-        type: 'HIDE_PROGRESS_BAR',
+        type: "HIDE_PROGRESS_BAR",
         timestamp: Date.now(),
       });
 
       const response = {
-        type: 'TRANSLATE_TEXT_RESULT',
+        type: "TRANSLATE_TEXT_RESULT",
         timestamp: Date.now(),
         payload: {
           ...rawResult,
@@ -382,37 +404,45 @@ async function handleTranslateText(
   } catch (error) {
     // Hide progress bar on error
     void sendToTargetTab(resolvedTargetTabId, {
-      type: 'HIDE_PROGRESS_BAR',
+      type: "HIDE_PROGRESS_BAR",
       timestamp: Date.now(),
     });
 
     if (
       error instanceof Error &&
-      (error.name === 'AbortError' || abortController.signal.aborted || error.message.includes('cancelled'))
+      (error.name === "AbortError" ||
+        abortController.signal.aborted ||
+        error.message.includes("cancelled"))
     ) {
       const response = {
-        type: 'TRANSLATE_TEXT_ERROR',
+        type: "TRANSLATE_TEXT_ERROR",
         timestamp: Date.now(),
         payload: {
           requestId,
-          code: 'CANCELLED',
-          message: 'Translation was cancelled',
+          code: "CANCELLED",
+          message: "Translation was cancelled",
           timestamp: Date.now(),
         },
       };
       void broadcastMessage(response);
       return response;
     } else {
-      const errorMessage = error instanceof Plamo3LanguageError
-        ? translate('notifications.plamo3UnsupportedLanguage', resolveLanguage((await settingsService.getSettings()).uiLanguage))
-        : error instanceof Error ? error.message : 'Unknown error';
-      console.error('Translation error:', error);
+      const errorMessage =
+        error instanceof Plamo3LanguageError
+          ? translate(
+              "notifications.plamo3UnsupportedLanguage",
+              resolveLanguage((await settingsService.getSettings()).uiLanguage),
+            )
+          : error instanceof Error
+            ? error.message
+            : "Unknown error";
+      console.error("Translation error:", error);
       const response = {
-        type: 'TRANSLATE_TEXT_ERROR',
+        type: "TRANSLATE_TEXT_ERROR",
         timestamp: Date.now(),
         payload: {
           requestId,
-          code: 'API_ERROR',
+          code: "API_ERROR",
           message: errorMessage,
           details: String(error),
           timestamp: Date.now(),
@@ -428,7 +458,7 @@ async function handleTranslateText(
 
 async function handleTranslatePage(
   message: TranslatePageMessage,
-  targetTabId?: number
+  targetTabId?: number,
 ): Promise<unknown> {
   const { requestId, targetLanguage, profileId } = message.payload;
   let activeTabId: number | null = null;
@@ -439,17 +469,19 @@ async function handleTranslatePage(
   try {
     const settings = await settingsService.getSettings();
     const effectiveProfileId = profileId || settings.activeProfileId;
-    const profile = settings.profiles.find((p) => p.id === effectiveProfileId) ?? settings.profiles[0];
+    const profile =
+      settings.profiles.find((p) => p.id === effectiveProfileId) ??
+      settings.profiles[0];
 
     if (!profile) {
-      throw new Error('Profile not found');
+      throw new Error("Profile not found");
     }
 
     const effectiveTargetLanguage = targetLanguage ?? profile.targetLanguage;
 
-    const resolvedTargetTabId = targetTabId ?? await getActiveTabId();
+    const resolvedTargetTabId = targetTabId ?? (await getActiveTabId());
     if (!resolvedTargetTabId) {
-      throw new Error('No active tab');
+      throw new Error("No active tab");
     }
     activeTabId = resolvedTargetTabId;
     activeRequests.set(requestId, {
@@ -458,29 +490,36 @@ async function handleTranslatePage(
     });
 
     // Show progress bar (indeterminate until first translation completes) and toast notification
-    void browser.tabs.sendMessage(resolvedTargetTabId, {
-      type: 'SHOW_PROGRESS_BAR',
-      timestamp: Date.now(),
-      payload: { indeterminate: true, requestId, translationKind: 'page' },
-    }).catch(() => {
-      // Ignore errors if content script is not ready
-    });
-
-    // Request text nodes from content script
-    const contentResponse = await browser.tabs.sendMessage(resolvedTargetTabId, {
-      type: 'GET_PAGE_TEXT_NODES',
-      timestamp: Date.now(),
-    }) as { texts: string[]; nodeIds: string[] };
-
-    if (!contentResponse?.texts || contentResponse.texts.length === 0) {
-      void browser.tabs.sendMessage(resolvedTargetTabId, {
-        type: 'HIDE_PROGRESS_BAR',
+    void browser.tabs
+      .sendMessage(resolvedTargetTabId, {
+        type: "SHOW_PROGRESS_BAR",
         timestamp: Date.now(),
-      }).catch(() => {
+        payload: { indeterminate: true, requestId, translationKind: "page" },
+      })
+      .catch(() => {
         // Ignore errors if content script is not ready
       });
+
+    // Request text nodes from content script
+    const contentResponse = (await browser.tabs.sendMessage(
+      resolvedTargetTabId,
+      {
+        type: "GET_PAGE_TEXT_NODES",
+        timestamp: Date.now(),
+      },
+    )) as { texts: string[]; nodeIds: string[] };
+
+    if (!contentResponse?.texts || contentResponse.texts.length === 0) {
+      void browser.tabs
+        .sendMessage(resolvedTargetTabId, {
+          type: "HIDE_PROGRESS_BAR",
+          timestamp: Date.now(),
+        })
+        .catch(() => {
+          // Ignore errors if content script is not ready
+        });
       return {
-        type: 'TRANSLATE_PAGE_COMPLETE',
+        type: "TRANSLATE_PAGE_COMPLETE",
         timestamp: Date.now(),
         payload: {
           requestId,
@@ -515,28 +554,30 @@ async function handleTranslatePage(
         const convertedResult = applyConversions(result, conversionOptions);
         const sanitizedResult = sanitizeAccumulatedResult(convertedResult);
 
-        void browser.tabs.sendMessage(resolvedTargetTabId, {
-          type: 'APPLY_SINGLE_NODE_TRANSLATION',
-          timestamp: Date.now(),
-          payload: {
-            nodeId,
-            translatedText: sanitizedResult,
-            translatedNodes: completed,
-            totalNodes: total,
-          },
-        }).catch(() => {
-          // Ignore errors if tab is closed
-        });
+        void browser.tabs
+          .sendMessage(resolvedTargetTabId, {
+            type: "APPLY_SINGLE_NODE_TRANSLATION",
+            timestamp: Date.now(),
+            payload: {
+              nodeId,
+              translatedText: sanitizedResult,
+              translatedNodes: completed,
+              totalNodes: total,
+            },
+          })
+          .catch(() => {
+            // Ignore errors if tab is closed
+          });
       }
 
       void broadcastMessage({
-        type: 'TRANSLATE_PAGE_PROGRESS',
+        type: "TRANSLATE_PAGE_PROGRESS",
         timestamp: Date.now(),
         payload: {
           totalNodes: total,
           translatedNodes: completed,
           currentNodeIndex: completed,
-          status: 'translating',
+          status: "translating",
           errors: [],
         },
       });
@@ -546,14 +587,14 @@ async function handleTranslatePage(
     const translatedTexts = settings.useGoogleTranslate
       ? await googleTranslateService.translateBatch(
           contentResponse.texts,
-          'auto' as SupportedLanguage,
+          "auto" as SupportedLanguage,
           effectiveTargetLanguage,
           abortController.signal,
           progressCallback,
         )
       : await translationService.translateBatch(
           contentResponse.texts,
-          'auto' as SupportedLanguage,
+          "auto" as SupportedLanguage,
           effectiveTargetLanguage,
           profile,
           abortController.signal,
@@ -561,14 +602,14 @@ async function handleTranslatePage(
         );
 
     // Apply conversions and sanitization to final translated texts
-    const processedTexts = translatedTexts.map(text => {
+    const processedTexts = translatedTexts.map((text) => {
       const converted = applyConversions(text, conversionOptions);
       return sanitizeAccumulatedResult(converted);
     });
 
     // Send final completion message (all translations already applied progressively)
     await browser.tabs.sendMessage(resolvedTargetTabId, {
-      type: 'APPLY_PAGE_TRANSLATION',
+      type: "APPLY_PAGE_TRANSLATION",
       timestamp: Date.now(),
       payload: {
         nodeIds: contentResponse.nodeIds,
@@ -577,7 +618,7 @@ async function handleTranslatePage(
     });
 
     return {
-      type: 'TRANSLATE_PAGE_COMPLETE',
+      type: "TRANSLATE_PAGE_COMPLETE",
       timestamp: Date.now(),
       payload: {
         requestId,
@@ -588,24 +629,31 @@ async function handleTranslatePage(
   } catch (error) {
     // Hide progress bar on page translation error
     void sendToTargetTab(activeTabId ?? undefined, {
-      type: 'HIDE_PROGRESS_BAR',
+      type: "HIDE_PROGRESS_BAR",
       timestamp: Date.now(),
     });
 
-    const errorMessage = error instanceof Plamo3LanguageError
-      ? translate('notifications.plamo3UnsupportedLanguage', resolveLanguage((await settingsService.getSettings()).uiLanguage))
-      : error instanceof Error ? error.message : 'Unknown error';
-    const isCancelled = abortController.signal.aborted || errorMessage.includes('cancelled');
+    const errorMessage =
+      error instanceof Plamo3LanguageError
+        ? translate(
+            "notifications.plamo3UnsupportedLanguage",
+            resolveLanguage((await settingsService.getSettings()).uiLanguage),
+          )
+        : error instanceof Error
+          ? error.message
+          : "Unknown error";
+    const isCancelled =
+      abortController.signal.aborted || errorMessage.includes("cancelled");
     if (!isCancelled) {
-      console.error('Page translation error:', error);
+      console.error("Page translation error:", error);
     }
     const response = {
-      type: 'TRANSLATE_PAGE_ERROR',
+      type: "TRANSLATE_PAGE_ERROR",
       timestamp: Date.now(),
       payload: {
         requestId,
-        code: isCancelled ? 'CANCELLED' : 'API_ERROR',
-        message: isCancelled ? 'Translation was cancelled' : errorMessage,
+        code: isCancelled ? "CANCELLED" : "API_ERROR",
+        message: isCancelled ? "Translation was cancelled" : errorMessage,
         details: String(error),
         timestamp: Date.now(),
       },
@@ -630,7 +678,7 @@ function handleCancelTranslation(requestId: string): void {
 
     // Hide progress bar when translation is cancelled
     void sendToTargetTab(activeRequest.targetTabId, {
-      type: 'HIDE_PROGRESS_BAR',
+      type: "HIDE_PROGRESS_BAR",
       timestamp: Date.now(),
     });
   }
@@ -651,7 +699,7 @@ async function handleGetSettings(): Promise<unknown> {
 }
 
 async function handleSaveSettings(
-  partialSettings: Partial<Settings>
+  partialSettings: Partial<Settings>,
 ): Promise<unknown> {
   await settingsService.updateSettings(partialSettings);
   const settings = await settingsService.getSettings();
@@ -665,7 +713,7 @@ async function handleSaveSettings(
 
   // Notify all contexts about settings update
   void broadcastMessage({
-    type: 'SETTINGS_UPDATED',
+    type: "SETTINGS_UPDATED",
     timestamp: Date.now(),
     payload: { settings },
   });
@@ -674,9 +722,10 @@ async function handleSaveSettings(
   return { success: true, settings };
 }
 
-async function handleGetHistory(
-  payload: { limit?: number; offset?: number }
-): Promise<unknown> {
+async function handleGetHistory(payload: {
+  limit?: number;
+  offset?: number;
+}): Promise<unknown> {
   const items = await historyService.getItems(payload.limit, payload.offset);
   const total = await historyService.getCount();
   return { items, total };
@@ -695,21 +744,34 @@ async function handleDeleteHistoryItem(id: string): Promise<unknown> {
 async function setupContextMenus(): Promise<void> {
   const settings = await settingsService.getSettings();
   const resolvedLang = resolveLanguage(settings.uiLanguage);
-  const lang = ['ja', 'en', 'zh', 'ko', 'es', 'pt', 'ru', 'hi', 'ar', 'fr', 'bn', 'id'].includes(resolvedLang)
+  const lang = [
+    "ja",
+    "en",
+    "zh",
+    "ko",
+    "es",
+    "pt",
+    "ru",
+    "hi",
+    "ar",
+    "fr",
+    "bn",
+    "id",
+  ].includes(resolvedLang)
     ? resolvedLang
-    : 'en';
+    : "en";
 
   await browser.contextMenus.removeAll();
   browser.contextMenus.create({
-    id: 'translate-selection',
-    title: translate('contextMenu.translateSelection', lang),
-    contexts: ['selection'],
+    id: "translate-selection",
+    title: translate("contextMenu.translateSelection", lang),
+    contexts: ["selection"],
   });
 
   browser.contextMenus.create({
-    id: 'translate-page',
-    title: translate('contextMenu.translatePage', lang),
-    contexts: ['page'],
+    id: "translate-page",
+    title: translate("contextMenu.translatePage", lang),
+    contexts: ["page"],
   });
 }
 
@@ -721,26 +783,32 @@ browser.contextMenus.onClicked.addListener((info, tab) => {
     return;
   }
 
-  if (info.menuItemId === 'translate-selection' && info.selectionText) {
+  if (info.menuItemId === "translate-selection" && info.selectionText) {
     // Send selected text for translation
-    void handleTranslateText({
-      type: 'TRANSLATE_TEXT',
-      timestamp: Date.now(),
-      payload: {
-        requestId: crypto.randomUUID(),
-        text: info.selectionText,
-        stream: true,
+    void handleTranslateText(
+      {
+        type: "TRANSLATE_TEXT",
+        timestamp: Date.now(),
+        payload: {
+          requestId: crypto.randomUUID(),
+          text: info.selectionText,
+          stream: true,
+        },
       },
-    }, tab.id);
-  } else if (info.menuItemId === 'translate-page') {
+      tab.id,
+    );
+  } else if (info.menuItemId === "translate-page") {
     // Send message to background to handle page translation
-    void handleTranslatePage({
-      type: 'TRANSLATE_PAGE',
-      timestamp: Date.now(),
-      payload: {
-        requestId: crypto.randomUUID(),
+    void handleTranslatePage(
+      {
+        type: "TRANSLATE_PAGE",
+        timestamp: Date.now(),
+        payload: {
+          requestId: crypto.randomUUID(),
+        },
       },
-    }, tab.id);
+      tab.id,
+    );
   }
 });
 
@@ -750,18 +818,20 @@ browser.tabs.onRemoved.addListener((tabId) => {
 
 // Keyboard shortcut handling
 browser.commands.onCommand.addListener((command) => {
-  if (command === 'translate-selection') {
+  if (command === "translate-selection") {
     // Get active tab and send message to content script
-    void browser.tabs.query({ active: true, currentWindow: true }).then((tabs) => {
-      const tab = tabs[0];
-      if (tab?.id) {
-        void browser.tabs.sendMessage(tab.id, {
-          type: 'GET_SELECTION',
-          timestamp: Date.now(),
-        });
-      }
-    });
-  } else if (command === 'toggle-sidebar') {
+    void browser.tabs
+      .query({ active: true, currentWindow: true })
+      .then((tabs) => {
+        const tab = tabs[0];
+        if (tab?.id) {
+          void browser.tabs.sendMessage(tab.id, {
+            type: "GET_SELECTION",
+            timestamp: Date.now(),
+          });
+        }
+      });
+  } else if (command === "toggle-sidebar") {
     void browser.sidebarAction.toggle();
   }
 });
@@ -774,12 +844,12 @@ browser.browserAction?.onClicked?.addListener(() => {
 // Listen for storage changes to clear settings cache
 // This ensures settings changes from options page are reflected in background
 browser.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName === 'local' && changes['settings']) {
+  if (areaName === "local" && changes["settings"]) {
     // Clear the settings cache so next getSettings() reads fresh data
     settingsService.clearCache();
     void setupContextMenus();
-    console.info('Settings cache cleared due to storage change');
+    console.info("Settings cache cleared due to storage change");
   }
 });
 
-console.info('Local Translate AI background script loaded');
+console.info("Local Translate AI background script loaded");

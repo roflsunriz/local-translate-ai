@@ -2,9 +2,9 @@
  * History Service - Manages translation history in browser storage
  */
 
-import type { TranslationHistoryItem } from '@/types/translation';
+import type { TranslationHistoryItem } from "@/types/translation";
 
-const STORAGE_KEY = 'translation_history';
+const STORAGE_KEY = "translation_history";
 const DEFAULT_MAX_ITEMS = 100;
 
 export class HistoryService {
@@ -14,9 +14,13 @@ export class HistoryService {
     this.maxItems = maxItems;
   }
 
-  async getItems(limit?: number, offset?: number): Promise<TranslationHistoryItem[]> {
+  async getItems(
+    limit?: number,
+    offset?: number,
+  ): Promise<TranslationHistoryItem[]> {
     const result = await browser.storage.local.get(STORAGE_KEY);
-    const items = (result[STORAGE_KEY] as TranslationHistoryItem[] | undefined) ?? [];
+    const items =
+      (result[STORAGE_KEY] as TranslationHistoryItem[] | undefined) ?? [];
 
     const start = offset ?? 0;
     const end = limit ? start + limit : undefined;
@@ -26,13 +30,15 @@ export class HistoryService {
 
   async getCount(): Promise<number> {
     const result = await browser.storage.local.get(STORAGE_KEY);
-    const items = (result[STORAGE_KEY] as TranslationHistoryItem[] | undefined) ?? [];
+    const items =
+      (result[STORAGE_KEY] as TranslationHistoryItem[] | undefined) ?? [];
     return items.length;
   }
 
   async addItem(item: TranslationHistoryItem): Promise<void> {
     const result = await browser.storage.local.get(STORAGE_KEY);
-    const items = (result[STORAGE_KEY] as TranslationHistoryItem[] | undefined) ?? [];
+    const items =
+      (result[STORAGE_KEY] as TranslationHistoryItem[] | undefined) ?? [];
 
     // Add new item at the beginning
     items.unshift(item);
@@ -47,7 +53,8 @@ export class HistoryService {
 
   async removeItem(id: string): Promise<void> {
     const result = await browser.storage.local.get(STORAGE_KEY);
-    const items = (result[STORAGE_KEY] as TranslationHistoryItem[] | undefined) ?? [];
+    const items =
+      (result[STORAGE_KEY] as TranslationHistoryItem[] | undefined) ?? [];
 
     const filtered = items.filter((item) => item.id !== id);
     await browser.storage.local.set({ [STORAGE_KEY]: filtered });
@@ -61,4 +68,3 @@ export class HistoryService {
     this.maxItems = maxItems;
   }
 }
-

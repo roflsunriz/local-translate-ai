@@ -1,5 +1,5 @@
 name: 不具合報告
-title: '[Bug] '
+title: "[Bug] "
 description: 不具合の報告はこちら
 labels:
   - bug

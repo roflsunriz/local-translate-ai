@@ -146,10 +146,13 @@ $env:WEB_EXT_API_SECRET = "your-api-secret"
 # 署名
 bun run sign:unlisted
 ```
+
 # 自己配布用（審査不要）
+
 bun run sign:unlisted
 
 # 注意: --channel "listed"はAMO審査完了後の更新時に使用します
+
 # 初回提出時や審査中は使用できません
 
 ## 自動検証の警告について
@@ -225,6 +228,7 @@ bun run amo:lint
 ### 権限に関する警告
 
 manifest.json の権限を最小限に保つ：
+
 - `activeTab`: 現在のタブへのアクセス
 - `storage`: 設定保存
 - `contextMenus`: 右クリックメニュー

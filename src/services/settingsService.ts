@@ -3,12 +3,15 @@
  * API keys are encrypted before storage and decrypted on retrieval
  */
 
-import type { Settings } from '@/types/settings';
-import { DEFAULT_SETTINGS, normalizePageTranslationConcurrency } from '@/types/settings';
+import type { Settings } from "@/types/settings";
+import {
+  DEFAULT_SETTINGS,
+  normalizePageTranslationConcurrency,
+} from "@/types/settings";
 
-import { encrypt, decrypt, isEncrypted } from './cryptoService';
+import { encrypt, decrypt, isEncrypted } from "./cryptoService";
 
-const STORAGE_KEY = 'settings';
+const STORAGE_KEY = "settings";
 
 export class SettingsService {
   private cachedSettings: Settings | null = null;
@@ -35,7 +38,7 @@ export class SettingsService {
     // Decrypt API keys in profiles
     const profilesWithDefaults = settings.profiles.map((profile) => ({
       ...profile,
-      apiType: profile.apiType ?? 'openai',
+      apiType: profile.apiType ?? "openai",
       pageTranslationConcurrency: normalizePageTranslationConcurrency(
         profile.pageTranslationConcurrency,
       ),
@@ -45,7 +48,7 @@ export class SettingsService {
       profilesWithDefaults.map(async (profile) => ({
         ...profile,
         apiKey: await this.decryptApiKey(profile.apiKey),
-      }))
+      })),
     );
 
     this.cachedSettings = settings;
@@ -57,13 +60,13 @@ export class SettingsService {
    */
   async updateSettings(partial: Partial<Settings>): Promise<Settings> {
     const current = await this.getSettings();
-    let updated = { ...current, ...partial };
+    const updated = { ...current, ...partial };
 
     // If profiles are being updated, encrypt API keys before storage
     if (partial.profiles) {
       const profilesWithDefaults = partial.profiles.map((profile) => ({
         ...profile,
-        apiType: profile.apiType ?? 'openai',
+        apiType: profile.apiType ?? "openai",
         pageTranslationConcurrency: normalizePageTranslationConcurrency(
           profile.pageTranslationConcurrency,
         ),
@@ -73,7 +76,7 @@ export class SettingsService {
         profilesWithDefaults.map(async (profile) => ({
           ...profile,
           apiKey: await this.encryptApiKey(profile.apiKey),
-        }))
+        })),
       );
     }
 
@@ -85,12 +88,12 @@ export class SettingsService {
       updated.profiles = await Promise.all(
         updated.profiles.map(async (profile) => ({
           ...profile,
-          apiType: profile.apiType ?? 'openai',
+          apiType: profile.apiType ?? "openai",
           pageTranslationConcurrency: normalizePageTranslationConcurrency(
             profile.pageTranslationConcurrency,
           ),
           apiKey: await this.decryptApiKey(profile.apiKey),
-        }))
+        })),
       );
     }
 
@@ -109,7 +112,7 @@ export class SettingsService {
         DEFAULT_SETTINGS.profiles.map(async (profile) => ({
           ...profile,
           apiKey: await this.encryptApiKey(profile.apiKey),
-        }))
+        })),
       ),
     };
 
@@ -144,7 +147,7 @@ export class SettingsService {
     try {
       return await encrypt(apiKey);
     } catch (error) {
-      console.error('Failed to encrypt API key:', error);
+      console.error("Failed to encrypt API key:", error);
       // Return original on failure (will be encrypted on next save attempt)
       return apiKey;
     }
@@ -167,7 +170,7 @@ export class SettingsService {
     try {
       return await decrypt(apiKey);
     } catch (error) {
-      console.error('Failed to decrypt API key:', error);
+      console.error("Failed to decrypt API key:", error);
       // Return original on failure (might be legacy unencrypted key)
       return apiKey;
     }
