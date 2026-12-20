@@ -2,7 +2,7 @@
 
 ## 2026-12-20: TypeScript 7.1・Bun 1.5への移行
 
-- Bun 1.5.0とTypeScript 7.1.2でnative lint／format、型検査、54件Vitest、build、依存監査を実行して成功した。
+- Bun 1.5.0とTypeScript 7.1.2でnative lint／format、型検査、54件Vitest、build、依存監査を実行して成功した。監査回帰は`web-ext`内のESLintが実際に使うminimatch 3.1.5を解決して非増幅を確認し、node-forge 1.4.4固定も照合した。
 - Firefox実機E2E、AMOへの提出・署名・公開は実施していない。
 
 ## 2026-11-06: プロンプト設定と1.10.1

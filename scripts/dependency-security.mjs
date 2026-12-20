@@ -58,7 +58,7 @@ export function verifyDependencies(lock) {
   assert.equal(
     JSON.parse(readFileSync("node_modules/node-forge/package.json", "utf8"))
       .version,
-    "1.4.3",
+    "1.4.4",
   );
   const deepmerges = Object.entries(lock.packages).filter(
     ([, entry]) =>

@@ -11,6 +11,11 @@
 
 - TypeScriptを7.1系、Bunを1.5.0へ更新し、ESLintをBunネイティブlintへ移行した。Bunネイティブformatterを追加し、Viteのdeprecated config loaderを廃止した。
 
+### Security
+
+- node-forge の実効版を 1.4.4 に揃え、監査スクリプトもその固定版を検証するよう更新した。
+- `web-ext`配下の実際のminimatch 3を使って、依存監査の非増幅回帰を検証するよう修正した。
+
 ## [1.10.1] - 2026-11-06
 
 ### Fixed

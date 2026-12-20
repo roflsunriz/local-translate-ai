@@ -40,8 +40,9 @@ for (const [name, deepmerge] of [
 
 test("minimatch 3 does not amplify the reported globstar-parent pattern", () => {
   const require = createRequire(import.meta.url);
-  const multimatchRequire = createRequire(require.resolve("multimatch"));
-  const { Minimatch } = multimatchRequire("minimatch");
+  const eslintRequire = createRequire(require.resolve("eslint"));
+  assert.equal(eslintRequire("minimatch/package.json").version, "3.1.5");
+  const { Minimatch } = eslintRequire("minimatch");
   for (const count of [1, 2, 4, 8, 16, 32, 64, 128]) {
     const compiled = new Minimatch("**/../a/b/".repeat(count) + "file", {
       optimizationLevel: 2,
